@@ -38,3 +38,6 @@ a.ed-partner-tile:hover{transform:translateY(-3px);box-shadow:0 14px 28px #211c1
 .ed-meal-note{margin:0;padding:8px 13px;font-size:.72rem;color:#777;background:#fcfafa}
 .ed-meal-calendar-link{margin:8px 0 0;font-size:.82rem}
 @media(max-width:600px){.ed-meal-calendar{padding:10px 11px}.ed-meal-row{grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;padding:9px 11px}.ed-meal-row strong{grid-column:1;grid-row:1}.ed-meal-row a{grid-column:2;grid-row:1}.ed-meal-summary{grid-column:1/-1;grid-row:2;font-size:.81rem}.ed-meal-compact-title{padding:8px 11px}.ed-meal-note{padding:7px 11px}}
+
+.ed-agenda #ed-agenda-list{max-height:none;overflow:visible;align-items:start}
+.ed-past-events{grid-column:1/-1}.ed-past-events summary{cursor:pointer;padding:.75rem 0}.ed-past-events .ed-event{margin:.5rem 0}.ed-event figure img{max-height:24rem;object-fit:contain;object-position:left}
