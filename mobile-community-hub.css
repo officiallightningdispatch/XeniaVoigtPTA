@@ -43,3 +43,83 @@ body:has(.pta-mobile-nav){padding-bottom:calc(64px + env(safe-area-inset-bottom)
 .footer .footer-bottom{font-size:.65rem!important;padding:10px 16px!important;margin-top:10px!important}
 }
 @media(prefers-reduced-motion:reduce){.memory-album{transition:none}}
+/* Playful daily and calendar experience */
+.ed-site:has(.hub),.ed-site:has(.voigt-calendar-hero){background:#fff9ee}
+.hub .hub-links a{color:#fff!important;background:linear-gradient(155deg,#be3048,#83192e)!important;box-shadow:0 4px 0 #67192a;min-height:92px;border-radius:17px}
+.hub .hub-links a:nth-child(2){background:linear-gradient(155deg,#357c52,#22563f)!important;box-shadow:0 4px 0 #164a32}
+.hub .hub-links a:nth-child(3){background:linear-gradient(155deg,#f0bd54,#d8952e)!important;color:#472c12!important;box-shadow:0 4px 0 #a57521}
+.hub .hub-links a:nth-child(4){background:linear-gradient(155deg,#4a97b8,#2d6a90)!important;box-shadow:0 4px 0 #204d70}
+.hub .hub-links svg{background:#ffffff20}
+.viking-daily{margin:15px 0 18px}
+.daily-date{color:#7b2637;font-size:.75rem;font-weight:800;letter-spacing:.04em;margin:0 0 7px}
+.daily-card{position:relative;display:grid;grid-template-columns:72px 1fr;align-items:center;gap:10px;padding:13px;border:1px solid #e7c98c;border-radius:18px;background:linear-gradient(120deg,#fff1c9,#fffdf4);box-shadow:0 4px 14px #663b1712}
+.daily-art svg{width:100%;animation:daily-wiggle 4s ease-in-out infinite}
+.daily-copy small{font-size:.65rem;color:#82412b;font-weight:850;letter-spacing:.1em}
+.daily-copy h2{font:800 1.15rem/1.15 "Plus Jakarta Sans",Inter,sans-serif!important;margin:3px 0;color:#5c2634}
+.daily-copy p{font-size:.82rem;line-height:1.4;margin:4px 0 9px;color:#41342e}
+.quest-complete{background:#286341;color:white;border:0;border-radius:22px;padding:8px 13px;font-weight:800;font-size:.78rem;cursor:pointer}
+.quest-complete[aria-pressed=true]{background:#e1efd9;color:#255e3c}
+.quest-result{display:block;font-size:.68rem;color:#416342;margin-top:4px}
+.quest-celebrate .daily-art svg{animation:quest-pop .7s ease-in-out}
+.daily-links{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.daily-links a,.daily-links button{display:flex;align-items:center;justify-content:space-between;border:1px solid #ead9cb;border-radius:12px;background:#fff;padding:10px 8px;font:700 .75rem/1.2 Inter,sans-serif;color:#7b2637;text-decoration:none}
+.daily-links span{font-size:1.15rem}
+@keyframes daily-wiggle{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg) translateY(-3px)}}
+@keyframes quest-pop{0%,100%{transform:scale(1)}45%{transform:scale(1.22) rotate(15deg)}75%{transform:scale(1.1) rotate(-10deg)}}
+.voigt-calendar-hero{background:radial-gradient(circle at 85% 25%,#82c1d3,transparent 40%),linear-gradient(125deg,#244f76,#4388ae);color:white;padding:23px 0;overflow:hidden}
+.voigt-calendar-hero .container{position:relative}
+.voigt-calendar-hero p{font-size:.66rem;font-weight:800;letter-spacing:.12em;color:#ffe5a4;margin:0 0 7px}
+.voigt-calendar-hero h1{font-family:"Plus Jakarta Sans",Inter,sans-serif;color:#fff9e9;font-weight:850;font-size:clamp(1.65rem,5vw,2.5rem);margin:0 0 6px;max-width:85%;line-height:1.05}
+.voigt-calendar-hero span:not(.calendar-spark){font-size:.8rem;color:white}
+.calendar-spark{position:absolute;right:15px;top:6px;font-size:46px;color:#ffe7a4;animation:daily-wiggle 4s ease-in-out infinite}
+.ed-site:has(.voigt-calendar-hero) .ed-section{padding:14px 0 20px!important}
+.ed-site .ed-calendar{padding:12px!important;border-radius:18px;background:#fffef8;box-shadow:0 5px 18px #6d3c2112;border:1px solid #e9d9c8}
+.ed-calendar-top{display:flex!important;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.ed-calendar-top .ed-kicker{font-size:.6rem;margin:0 0 4px}
+.ed-calendar #ed-month{font-family:"Plus Jakarta Sans",Inter,sans-serif!important;font-size:clamp(1.2rem,4vw,1.8rem)!important;color:#84263b;margin:0}
+.ed-calendar-nav{display:flex!important;gap:5px!important}
+.ed-calendar-nav button{padding:7px!important;min-width:33px;min-height:36px;border-radius:10px!important;font-size:.8rem!important}
+.ed-calendar .ed-filters{border:0!important;padding:4px 0 8px!important;margin:0!important;display:flex;gap:6px;flex-wrap:wrap}
+.ed-calendar .ed-filters legend{font-size:.68rem;color:#69534d;font-weight:700;margin-bottom:4px}
+.ed-calendar .ed-filters label{display:flex;align-items:center;gap:4px;padding:5px 9px;border-radius:20px;color:#fff;background:#8c2337;font-size:.75rem;font-weight:750}
+.ed-calendar .ed-filters label:nth-of-type(2){background:#286747}
+.ed-calendar .ed-filters label:nth-of-type(3){background:#f1c46b;color:#493313}
+.ed-calendar .ed-filters label:has(input:not(:checked)){background:#ece6df;color:#6a6059}
+.ed-calendar .ed-filters input{accent-color:#fff;width:14px;height:14px}
+.ed-calendar #ed-calendar-state{font-size:.65rem;line-height:1.25;color:#655c56;margin:2px 0 8px}
+.ed-calendar .ed-weekdays,.ed-calendar .ed-days{gap:4px!important;border:0!important}
+.ed-calendar .ed-weekdays span{font-size:.7rem;color:#733044;font-weight:800}
+.ed-calendar #ed-days button,.ed-calendar .ed-empty{border:0!important;border-radius:9px!important;min-height:42px!important;background:#f8f0e4!important}
+.ed-calendar #ed-days button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 2px!important;transition:transform .16s,background .16s;color:#3b252b}
+.ed-calendar #ed-days button b{font-size:.86rem}
+.ed-calendar #ed-days button.ed-selected{background:#f8d07b!important;outline:2px solid #952b3d!important;box-shadow:0 2px 8px #8e3a3030}
+.ed-calendar #ed-days button:active{transform:scale(.9)}
+.voigt-dots{display:flex;gap:3px;min-height:7px;align-items:center}
+.ed-calendar #ed-days .voigt-dots i{position:static!important;width:7px!important;height:7px!important;min-width:0!important;border-radius:50%;padding:0!important;background:#a92a42}
+.ed-calendar #ed-days .voigt-dots .dot-school{background:#2e8052}
+.ed-calendar #ed-days .voigt-dots .dot-district{background:#b98516}
+.voigt-dress{scroll-margin-top:90px;margin:14px 0}
+.voigt-dress h3{font:800 1.1rem/1.2 "Plus Jakarta Sans",Inter,sans-serif;color:#7b2637;margin:0}
+.voigt-dress p{font-size:.7rem;margin:4px 0 8px}
+.voigt-dress-track{display:flex;overflow-x:auto;gap:8px;scroll-snap-type:x mandatory;padding:3px 3px 9px}
+.voigt-dress-track button{flex:0 0 105px;scroll-snap-align:start;min-height:112px;display:grid;align-content:center;justify-items:center;gap:4px;border:0;border-radius:14px;background:#8c2337;color:white;padding:9px 6px;box-shadow:0 3px 0 #572031}
+.voigt-dress-track button:nth-child(4n+2){background:#286747;box-shadow:0 3px 0 #19462f}
+.voigt-dress-track button:nth-child(4n+3){background:#e7ad42;color:#39270f;box-shadow:0 3px 0 #a57521}
+.voigt-dress-track button:nth-child(4n){background:#357b9f;box-shadow:0 3px 0 #204d70}
+.voigt-dress-track button[aria-pressed=true]{outline:3px solid #f0c65c;outline-offset:1px}
+.voigt-dress-track small{font-size:.7rem;font-weight:850}.voigt-dress-track span{font-size:30px;line-height:1.15}.voigt-dress-track strong{font-size:.74rem;line-height:1.2}
+.ed-calendar .ed-agenda{background:#fff4e0;border-radius:13px;padding:12px;margin-top:12px}
+.ed-calendar .ed-agenda h3{font-size:1.08rem;font-family:"Plus Jakarta Sans",Inter,sans-serif;color:#782b3a;margin:0}
+.ed-calendar .ed-event{padding:10px!important;border-radius:12px;background:#fff!important;margin-top:8px}
+.ed-calendar .ed-event h4{font-size:1rem;margin:7px 0}
+.ed-calendar .ed-event p,.ed-calendar .ed-event strong{font-size:.8rem;line-height:1.4}
+.ed-calendar .ed-meal-calendar{padding:8px!important;font-size:.8rem;margin-top:10px}
+.voigt-mini-footer{background:#722036!important;color:#fff2e5!important;padding:12px 0!important}
+.voigt-mini-footer .footer-inner{display:flex!important;align-items:center;flex-wrap:wrap;gap:9px!important;justify-content:space-between;padding:0 15px!important}
+.voigt-mini-footer .footer-inner>div{display:grid;gap:3px}
+.voigt-mini-footer .footer-inner strong{font-size:.85rem}
+.voigt-mini-footer .footer-inner small,.voigt-mini-footer .footer-inner p,.voigt-mini-footer summary{font-size:.72rem;line-height:1.3}
+.voigt-mini-footer a{color:#fff2e5!important}
+.voigt-mini-footer .footer-bottom{padding:6px 15px!important;margin:5px 0 0!important;font-size:.62rem!important;opacity:.85}
+@media(max-width:640px){.pta-mobile-nav{grid-template-columns:repeat(5,1fr)!important;background:#782035!important;border:0;gap:2px}.pta-mobile-nav a{color:#fff0de;font-size:.63rem;padding:5px 2px}.pta-mobile-nav a[aria-current=page]{background:#fff0de;color:#782035}.voigt-mini-footer .footer-inner{display:flex!important}.ed-calendar .ed-days{grid-template-columns:repeat(7,minmax(0,1fr))!important}.daily-card{grid-template-columns:58px 1fr}.hub .hub-links a{min-height:80px}}
+@media(prefers-reduced-motion:reduce){.daily-art svg,.calendar-spark{animation:none!important}.ed-calendar #ed-days button{transition:none}}
