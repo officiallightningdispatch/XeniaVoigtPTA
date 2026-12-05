@@ -62,10 +62,7 @@ function parseCalendar(text,source,sourceUrl){
       type:source==='Voigt Arts Integration Academy'?'School event':'District event'
     };
     if(!event.date||!event.title)return [];
-    if(!event.allDay||!event.end)return [event];
-    const endDate=event.end.slice(0,10);const day=new Date(event.date+'T12:00:00Z');const last=new Date(endDate+'T12:00:00Z');const dates=[];
-    while(day<last&&dates.length<45){dates.push({...event,date:day.toISOString().slice(0,10),id:event.id+'-'+dates.length});day.setUTCDate(day.getUTCDate()+1);}
-    return dates.length?dates:[event];
+    return [event];
   });
 }
 function sameLoose(a,b){
@@ -115,9 +112,11 @@ export default async function handler(req,res){
     const academicDates=[
       ['2026-08-19','First day of school'],['2026-09-07','Labor Day — no school'],['2026-09-21','Student holiday / staff development'],['2026-10-09','Student holiday / staff development'],['2026-10-12','Student holiday / elementary conferences'],['2026-10-19','YOU Day — no school'],['2026-11-23','Fall Break — no school'],['2026-11-24','Fall Break — no school'],['2026-11-25','Fall Break — no school'],['2026-11-26','Fall Break — no school'],['2026-11-27','Fall Break — no school'],['2026-12-18','Student holiday / teacher work day'],['2026-12-21','Winter Break — no school'],['2026-12-22','Winter Break — no school'],['2026-12-23','Winter Break — no school'],['2026-12-24','Winter Break — no school'],['2026-12-25','Winter Break — no school'],['2026-12-28','Winter Break — no school'],['2026-12-29','Winter Break — no school'],['2026-12-30','Winter Break — no school'],['2026-12-31','Winter Break — no school'],['2027-01-01','New Year’s Day — no school'],['2027-01-04','Student holiday / staff development'],['2027-01-18','Martin Luther King Jr. Day — no school'],['2027-02-12','Student holiday / staff development'],['2027-02-15','YOU Day / Presidents Day — no school'],['2027-03-10','Student holiday / staff development'],['2027-03-15','Spring Break — no school'],['2027-03-16','Spring Break — no school'],['2027-03-17','Spring Break — no school'],['2027-03-18','Spring Break — no school'],['2027-03-19','Spring Break — no school'],['2027-03-26','Good Friday — no school'],['2027-05-27','Last day of school']
     ].map(([date,title])=>({id:'rrisd-academic-'+date,title,date,start:date,end:null,allDay:true,time:'All day',source:'RRISD 2026–27 adopted academic calendar',sourceUrl:'https://www.roundrockisd.org/o/rrisd/page/calendars',type:'District event',details:'District academic calendar date; check the official calendar for updates.'}));
+    const breaks=[['2026-11-23','2026-11-28','Fall Break'],['2026-12-21','2027-01-01','Winter Break'],['2027-03-15','2027-03-20','Spring Break']];
+    const ranges=breaks.map(([date,end,title])=>({...academicDates.find(e=>e.date===date),end,title:title+' — no school',details:title==='Winter Break'?'Winter Break runs December 21–31. January 1 is New Year’s Day; January 4 is a student holiday. Students return January 5, 2027.':'No school throughout the listed break.'}));
     const merged=[];
     const seen=new Set();
-    for(const e of [...voigt,...district,...academicDates]){
+    for(const e of [...ranges,...voigt,...district,...academicDates].filter(e=>!breaks.some(([start,end,title])=>e.date>=start&&e.date<end&&normalizeTitle(e.title).includes(normalizeTitle(title)))||ranges.includes(e))){
       const key=dedupeKey(e);
       if(seen.has(key)||merged.some(x=>sameLoose(x,e))) continue;
       seen.add(key); merged.push(e);
@@ -150,7 +149,7 @@ export default async function handler(req,res){
         id:'voigt-pta-boosterthon-fun-run-2026',
         title:'Boosterthon Fun Run',
         date:'2026-12-04',
-        details:'Boosterthon Fun Run scheduled for December 4. Planning and event details to follow from the PTA. Time to be announced.',
+        details:'Completed December 4, 2026. See the Fun Run recap at /fun-run.',
       },
       {
         id:'voigt-pta-teacher-coffee-cart-2026',
