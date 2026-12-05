@@ -106,6 +106,11 @@
     if(r.status===403&&j.mustChangePassword)return passwordChangeScreen(session,j.member||{});
     if(!r.ok){sessionStorage.removeItem(sessionName);return loginScreen(j.error||'Please sign in again.');}
     render(j,session);
+    loadNextEvent();
+  }
+  async function loadNextEvent(){
+    const el=document.getElementById('nextPtaEvent');if(!el)return;
+    try{const r=await fetch('/api/school-calendar');if(!r.ok)throw Error();const j=await r.json();const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());const e=(j.events||[]).filter(x=>x.type==='PTA event'&&x.date>=today).sort((a,b)=>a.date.localeCompare(b.date))[0];if(!e){el.innerHTML='<h2>Next PTA event</h2><p>No upcoming PTA event is currently listed. Confirm the next date with the board.</p>';return;}const date=new Intl.DateTimeFormat('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(e.date+'T12:00:00Z'));const tasks=/coffee cart/i.test(e.title)?['Confirm refreshments, supplies and budget','Coordinate volunteers, setup and staff communications','Confirm partner support if needed']:['Confirm event scope, owners and budget','Coordinate volunteers, supplies and communications','Review partner support and outstanding decisions'];el.innerHTML='<span class="mini-label">NEXT PTA EVENT</span><h2>'+esc(e.title)+'</h2><p>'+esc(date)+' · '+esc(e.time||'Time to be confirmed')+'</p><div class="admin-role-list">'+tasks.map(t=>'<div class="admin-role-item"><span class="dot"></span><div>'+esc(t)+'</div></div>').join('')+'</div><p><a href="/events">View calendar</a></p>';}catch{el.innerHTML='<h2>Next PTA event</h2><p>Calendar temporarily unavailable. Check the official event calendar.</p><a href="/events">View calendar</a>';}
   }
   function render(data,session){
     const member=data.member||{};
@@ -119,7 +124,7 @@
         <div class="admin-kpi"><div class="num">${(data.newsletter||[]).length}</div><div class="label">Newsletter signups in dashboard</div></div>
         <div class="admin-kpi"><div class="num">2026–27</div><div class="label">Current school year</div></div>
       </div>
-      <div class="admin-section-title"><h2>Year-round priorities</h2><p>These workstreams are ongoing; completion and budget figures require verified board records.</p></div>
+      <article class="admin-card" id="nextPtaEvent"><h2>Next PTA event</h2><p>Loading scheduled event…</p></article><div class="admin-section-title"><h2>Year-round priorities</h2><p>These workstreams are ongoing; completion and budget figures require verified board records.</p></div>
       <div class="admin-grid-3">
         <article class="admin-card"><h3>Family engagement</h3><p>Membership, communications, school-community programs and accessibility.</p><a href="/join">Membership page ↗</a></article>
         <article class="admin-card"><h3>Volunteer coordination</h3><p>Review new applications and coordinate school-year opportunities.</p><a href="/volunteer">Volunteer opportunities ↗</a></article>
