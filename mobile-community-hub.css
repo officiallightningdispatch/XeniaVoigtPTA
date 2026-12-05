@@ -213,3 +213,37 @@ body:has(.pta-mobile-nav){padding-bottom:calc(64px + env(safe-area-inset-bottom)
 @keyframes toon-sparkle{0%,100%{transform:scale(.45) rotate(0);opacity:.5}50%{transform:scale(1.25) rotate(45deg);opacity:1}}
 @keyframes toon-run{0%,100%{transform:translate(-5px,0) rotate(-7deg)}50%{transform:translate(5px,-9px) rotate(7deg)}}
 @media(prefers-reduced-motion:reduce){#dress-up *,#dress-up:before{animation:none!important;transition:none!important}}
+
+/* Holiday mini-films: story scenes, not anthropomorphic outfit icons. */
+#dress-up.voigt-dress{background:radial-gradient(ellipse at 90% 0%,#6b9be055,transparent 45%),linear-gradient(155deg,#172d63,#374e91 55%,#204d70);padding:18px 12px 14px}
+#dress-up .voigt-dress-track button[data-world]{flex:0 0 clamp(150px,59vw,260px);background:linear-gradient(150deg,#284a80,#182c56)!important;border:2px solid #e7efff8c!important;box-shadow:0 7px 20px #08162b50;border-radius:17px!important}
+#dress-up .voigt-dress-track button[data-world] .film-scene{aspect-ratio:160/150;display:block;overflow:hidden}
+#dress-up .voigt-dress-track button[data-world] small{background:#fff4de;color:#72233a;letter-spacing:.1em}
+#dress-up .voigt-dress-track button[data-world] strong{font-size:.94rem;line-height:1.18;min-height:36px;padding:8px 8px 2px}
+#dress-up .voigt-dress-track button[data-world][aria-pressed=true]{outline:2px solid #fff1c6!important;box-shadow:0 0 0 5px #ffd681,0 10px 26px #091b4b77!important}
+#dress-up .film-flight{transform:translate(42px,72px) scale(.88);transform-origin:0 0}
+#dress-up button[aria-pressed=true] .film-flight{animation:film-arrival 10s cubic-bezier(.25,.6,.4,1) infinite}
+#dress-up .film-landing-snow{opacity:0}
+#dress-up button[aria-pressed=true] .film-landing-snow{transform-origin:68px 75px;animation:film-puff 10s infinite}
+#dress-up button[aria-pressed=true] .film-snow circle{animation:world-snow 5s linear infinite;animation-delay:var(--phase)}
+#dress-up button[aria-pressed=true] .film-star,#dress-up button[aria-pressed=true] .film-bulb{animation:world-glimmer 2.1s infinite;animation-delay:var(--phase)}
+#dress-up button[aria-pressed=true] .film-cloud{animation:film-cloud 13s ease-in-out infinite alternate}
+#dress-up button[aria-pressed=true] .film-child{animation:film-step 2s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom}
+#dress-up button[aria-pressed=true] .film-star-rise{animation:film-rise 3s ease-in-out infinite;transform-origin:80px 30px}
+#dress-up button[aria-pressed=true] .film-rainbow{animation:film-rainbow 4s infinite}
+#dress-up button[aria-pressed=true] .film-deer-cross{animation:film-deer 5s ease-in-out infinite}
+#dress-up button[aria-pressed=true] .film-cookie{animation:film-cookie-run 4s linear infinite}
+#dress-up button[aria-pressed=true] .film-steam{animation:world-steam 3s infinite}
+#dress-up .voigt-dress-detail{border:2px solid #e9d4a2;background:#fffaf0;border-radius:16px}
+#dress-up .dress-detail-copy h4{color:#80213b}
+#dress-up .dress-detail-copy small{color:#72557c}
+#dress-up .dress-detail-copy .dress-instruction{background:linear-gradient(110deg,#8b2946,#b33d54);box-shadow:0 3px 0 #6c2038}
+@keyframes film-arrival{0%{transform:translate(-85px,5px) scale(.7)}18%{transform:translate(16px,18px) scale(.83)}43%{transform:translate(42px,72px) scale(.88)}52%,88%{transform:translate(42px,72px) scale(.88)}100%{transform:translate(210px,-20px) scale(.7)}}
+@keyframes film-puff{0%,40%,65%,100%{opacity:0;transform:scale(.6)}46%{opacity:1;transform:scale(1.7)}58%{opacity:0;transform:scale(2.4)}}
+@keyframes film-cloud{to{transform:translateX(15px)}}
+@keyframes film-step{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-3px) rotate(2deg)}}
+@keyframes film-rise{0%,100%{transform:translateY(1px) rotate(-5deg);opacity:.7}50%{transform:translateY(-5px) rotate(5deg);opacity:1}}
+@keyframes film-rainbow{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes film-deer{0%{transform:translate(-20px,65px) scale(1.3)}100%{transform:translate(155px,65px) scale(1.3)}}
+@keyframes film-cookie-run{0%{transform:translate(-60px,0)}45%{transform:translate(30px,-5px)}100%{transform:translate(145px,0)}}
+@media(prefers-reduced-motion:reduce){#dress-up *,#dress-up:before{animation:none!important;transition:none!important}}
