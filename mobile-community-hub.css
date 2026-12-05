@@ -259,3 +259,68 @@ body:has(.pta-mobile-nav){padding-bottom:calc(64px + env(safe-area-inset-bottom)
 #dress-up .voigt-portrait-art{aspect-ratio:2/3;width:100%;border-radius:14px;overflow:hidden}
 #dress-up .voigt-portrait-art img{object-fit:contain;width:100%;height:100%}
 #dress-up .voigt-dress-track{align-items:center}
+
+/* Unified winter calendar: cool white, ice blue and Voigt burgundy. */
+.ed-site:has(.hub),.ed-site:has(.voigt-calendar-hero){background:#f2f6fc!important}
+.ed-site:has(.voigt-calendar-hero) .ed-section{background:#f2f6fc!important}
+.ed-site .ed-calendar{background:#fff!important;border:1px solid #d8e3f1!important;box-shadow:0 5px 22px #26497513;color:#23334f}
+.ed-calendar .ed-calendar-top .ed-kicker,.ed-calendar #ed-month{color:#76243c!important}
+.ed-calendar .ed-filters label{background:#8c2337;color:white}
+.ed-calendar .ed-filters label:nth-of-type(2){background:#226b53}
+.ed-calendar .ed-filters label:nth-of-type(3){background:#225493;color:#fff}
+.ed-calendar .ed-filters label:nth-of-type(4){background:#7451a0;color:#fff}
+.ed-calendar .ed-filters label:has(input:not(:checked)){background:#e7edf5;color:#53627a}
+.ed-calendar .ed-filters legend,.ed-calendar #ed-calendar-state{color:#546782}
+.ed-calendar .ed-weekdays span{color:#506581}
+.ed-calendar #ed-days button,.ed-calendar .ed-empty{background:#edf3fa!important;color:#23334f!important}
+.ed-calendar #ed-days button.ed-has-event{background:#e1edfb!important}
+.ed-calendar #ed-days button.ed-selected{background:#81243f!important;color:#fff!important;outline:2px solid #81243f!important;box-shadow:0 2px 9px #81243f35}
+.ed-calendar #ed-days .voigt-dots .dot-district{background:#3476ce}
+.ed-calendar #ed-days .voigt-dots .dot-observance{background:#9160c6}
+.ed-calendar #ed-days .voigt-dots .dot-dress{background:#db8b25}
+.ed-calendar #ed-days button.ed-selected .voigt-dots i{box-shadow:0 0 0 1px #fff}
+.ed-calendar .ed-agenda{background:#edf4fc!important;color:#203453;border:1px solid #d8e5f4;border-radius:17px;padding:12px!important;scroll-margin-top:145px}
+.ed-calendar .ed-agenda h3{color:#76243c!important;font-weight:850}
+.ed-calendar .ed-section-heading{gap:8px}
+.ed-calendar .ed-event{border:1px solid #d9e4f0!important;color:#23334f!important}
+.ed-calendar .ed-meal-calendar{background:#f6f9fd!important;border-color:#dce6f3!important;color:#23334f}
+.voigt-selected-dress{overflow:hidden;background:#fff;border:1px solid #d2e0f0;border-radius:16px;box-shadow:0 4px 14px #16345713;margin:10px 0 12px;color:#22354e}
+.voigt-dress-inner{display:grid;grid-template-columns:minmax(0,43%) minmax(0,1fr);align-items:start;gap:12px;padding:10px}
+.voigt-day-art{display:block;width:100%;overflow:hidden;align-self:center;border-radius:12px;background:#142c54;box-shadow:0 3px 10px #16345722}
+.voigt-day-art img,.voigt-day-art svg{display:block;width:100%;height:auto;object-fit:contain}
+.voigt-day-copy{min-width:0;padding:2px 0}
+.voigt-day-label,.voigt-observance-label{display:block;font-size:.61rem;font-weight:850;line-height:1.35;letter-spacing:.08em;color:#8a2a45}
+.voigt-day-copy h4,.voigt-observance h4{font:850 clamp(1rem,3.8vw,1.45rem)/1.15 "Plus Jakarta Sans",Inter,sans-serif!important;letter-spacing:-.035em;color:#76243c;margin:6px 0}
+.voigt-day-copy p,.voigt-observance p{font-size:.8rem;line-height:1.4;margin:6px 0;color:#384b66}
+.voigt-wear{padding:9px;border-radius:10px;background:#81243f;color:#fff;margin-top:8px}
+.voigt-wear small{display:block;font-size:.59rem;letter-spacing:.09em;font-weight:800;color:#fff}
+.voigt-wear strong{display:block;font-size:.82rem;line-height:1.35;margin-top:4px;color:#fff}
+.voigt-day-copy .voigt-dress-extra{border-left:3px solid #527ebd;padding-left:7px;color:#344c6b}
+.voigt-flyer-link{display:block;border-top:1px solid #e0e8f2;padding:9px 12px;font-size:.73rem;font-weight:750;color:#24558e;text-decoration:none}
+.voigt-month-dress{display:grid;text-align:left;gap:5px;width:100%;padding:10px 12px!important;border:1px solid #d2e0f0!important;border-radius:12px!important;background:white!important;color:#74233e!important;margin:8px 0;cursor:pointer}
+.voigt-month-dress span{font-size:.7rem;color:#516580}
+.voigt-month-dress strong{font-size:.9rem}
+.voigt-observance{background:#fff;border:1px solid #d9d0f1;border-left:4px solid #7451a0;border-radius:12px;padding:12px;margin:10px 0;color:#23334f}
+.voigt-observance-label{color:#7451a0}
+.voigt-observance h4{color:#503776;margin:6px 0}
+.voigt-observance .voigt-observance-note{font-size:.68rem;color:#596984}
+.voigt-observance a{font-size:.72rem;color:#503776;font-weight:750}
+.hub .hub-bottom,.pta-mobile-nav a[aria-current=page]{background:#eaf2ff!important;color:#782035!important}
+.pta-mobile-nav a:not([aria-current=page]){color:#fff!important}
+.hub .voigt-event,.hub .daily-links a,.hub .daily-links button{border-color:#d7e3f1;background:#fff}
+.hub .voigt-date{background:#e8f0fc;color:#782035}
+.viking-daily .daily-card{background:linear-gradient(125deg,#e1ecff,#f7faff)!important;border-color:#c9d9ef}
+.daily-date,.daily-copy h2{color:#782035!important}
+.daily-copy p{color:#344764!important}
+.modern-newsletter{background:#eaf1fb!important;color:#74233e!important;border-color:#d6e2f2}
+.voigt-mini-footer{color:white!important}
+.voigt-mini-footer a{color:white!important}
+@media(max-width:380px){.voigt-dress-inner{grid-template-columns:38% minmax(0,1fr);gap:8px;padding:8px}.voigt-day-copy p{font-size:.75rem}.voigt-wear{padding:7px}}
+:root[data-theme=dark] .ed-site:has(.hub),:root[data-theme=dark] .ed-site:has(.voigt-calendar-hero),:root[data-theme=dark] .ed-site:has(.voigt-calendar-hero) .ed-section{background:#111c30!important}
+:root[data-theme=dark] .ed-site .ed-calendar,:root[data-theme=dark] .ed-calendar .ed-event,:root[data-theme=dark] .voigt-selected-dress,:root[data-theme=dark] .voigt-observance,:root[data-theme=dark] .voigt-month-dress{background:#182a44!important;color:#edf4ff!important;border-color:#405674!important}
+:root[data-theme=dark] .ed-calendar .ed-agenda,:root[data-theme=dark] .ed-calendar .ed-meal-calendar{background:#213652!important;color:#edf4ff!important}
+:root[data-theme=dark] .ed-calendar #ed-days button,:root[data-theme=dark] .ed-calendar .ed-empty{background:#263d5d!important;color:#fff!important}
+:root[data-theme=dark] .ed-calendar #ed-days button.ed-selected{background:#9d3656!important}
+:root[data-theme=dark] .ed-calendar #ed-month,:root[data-theme=dark] .ed-calendar .ed-agenda h3,:root[data-theme=dark] .voigt-day-copy h4,:root[data-theme=dark] .voigt-day-label,:root[data-theme=dark] .voigt-observance h4,:root[data-theme=dark] .voigt-observance-label{color:#f3d1ec!important}
+:root[data-theme=dark] .voigt-day-copy p,:root[data-theme=dark] .voigt-observance p,:root[data-theme=dark] .voigt-month-dress span,:root[data-theme=dark] .ed-calendar #ed-calendar-state,:root[data-theme=dark] .ed-calendar .ed-weekdays span,:root[data-theme=dark] .ed-calendar .ed-filters legend{color:#c6d8ef!important}
+:root[data-theme=dark] .voigt-observance a,:root[data-theme=dark] .voigt-flyer-link{color:#b7d8ff!important}
