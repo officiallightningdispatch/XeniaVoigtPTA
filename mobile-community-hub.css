@@ -143,3 +143,42 @@ body:has(.pta-mobile-nav){padding-bottom:calc(64px + env(safe-area-inset-bottom)
 @keyframes dress-run{0%,100%{transform:translateX(-3px) rotate(-8deg)}50%{transform:translateX(4px) rotate(8deg)}}
 @keyframes dress-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @media(prefers-reduced-motion:reduce){.voigt-dress-track button span,.dress-detail-icon{animation:none!important}}
+
+/* Enchanted holiday worlds: real illustrated scene layers, not emoji. */
+#dress-up.voigt-dress{position:relative;isolation:isolate;overflow:hidden;border-radius:22px;padding:17px 12px 14px;margin:18px -5px;background:radial-gradient(ellipse at 10% 0%,#497b7799,transparent 42%),radial-gradient(ellipse at 90% 10%,#695d9b88,transparent 42%),linear-gradient(150deg,#102a43,#173e50 58%,#14273d);box-shadow:0 8px 25px #14273d30;color:#fff5dc;border:1px solid #cdb477}
+#dress-up.voigt-dress:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(circle,#fff8e6 0 1px,transparent 2px) 0 0/37px 41px,radial-gradient(circle,#fff0b8aa 0 1px,transparent 2px) 19px 11px/59px 71px;opacity:.4;animation:world-sky 22s linear infinite}
+#dress-up h3{font-family:Georgia,serif;font-size:clamp(1.5rem,5vw,2.3rem);color:#fff2d6;text-align:center;text-shadow:0 3px 8px #0d172c;margin:0 0 5px}
+#dress-up>p{color:#f4e7cb!important;text-align:center;font-size:.72rem!important;margin:0 0 12px}
+#dress-up .voigt-dress-track{position:relative;gap:10px;padding:9px 5px 13px;scroll-padding-inline:8px;overscroll-behavior-inline:contain}
+#dress-up .voigt-dress-track button[data-world]{position:relative;flex:0 0 clamp(119px,39vw,165px);min-height:190px;display:flex!important;flex-direction:column;align-items:stretch;justify-content:space-between;gap:0;padding:8px 0 9px!important;overflow:hidden;border:1px solid #e2ce9c88!important;border-radius:17px!important;background:radial-gradient(ellipse at 50% 30%,#b0dfdb44,transparent 65%),linear-gradient(160deg,var(--dress-color,#264f64),#152c40 88%)!important;color:#fff6df!important;box-shadow:0 6px 0 #0b1c2d88,0 8px 17px #091a2b50;text-shadow:0 2px 4px #132234;scroll-snap-align:center}
+#dress-up .voigt-dress-track button[data-world] small{z-index:1;font:800 .73rem/1.1 Inter,sans-serif;letter-spacing:.12em;text-align:center;padding:4px 5px;color:#fff6dc}
+#dress-up .voigt-dress-track button[data-world] strong{font:700 .88rem/1.17 Georgia,serif;min-height:36px;padding:3px 6px 0;display:grid;place-items:center;text-align:center;z-index:1}
+#dress-up .voigt-dress-track button[data-world][aria-pressed=true]{outline:2px solid #ffe19a!important;outline-offset:2px;box-shadow:0 0 18px #ffce6b9c,0 6px 0 #0b1c2d88!important}
+#dress-up .dress-world-art{display:block;width:100%;height:auto;overflow:hidden;filter:drop-shadow(0 4px 5px #09233255)}
+#dress-up .world-object{transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 6px 5px #14233488)}
+#dress-up .world-orbit{stroke-dashoffset:0}
+#dress-up .world-stars circle,#dress-up .world-bulb{opacity:.8}
+#dress-up button[aria-pressed=true] .world-object,#dress-up .dress-detail-icon .world-object{animation:world-levitate 4s ease-in-out infinite}
+#dress-up button[aria-pressed=true] .world-orbit,#dress-up .dress-detail-icon .world-orbit{animation:world-trail 3s linear infinite}
+#dress-up button[aria-pressed=true] .world-stars circle,#dress-up .dress-detail-icon .world-stars circle,#dress-up button[aria-pressed=true] .world-bulb,#dress-up .dress-detail-icon .world-bulb{animation:world-glimmer 2.6s ease-in-out infinite;animation-delay:var(--phase,0s)}
+#dress-up button[aria-pressed=true] .world-snow circle,#dress-up .dress-detail-icon .world-snow circle{animation:world-snow 5s linear infinite;animation-delay:var(--phase,0s)}
+#dress-up button[aria-pressed=true] .world-aurora,#dress-up .dress-detail-icon .world-aurora{animation:world-aurora 6s ease-in-out infinite alternate}
+#dress-up button[data-world=cookie][aria-pressed=true] .world-object,#dress-up .dress-detail-icon[data-motion=cookie] .world-object{animation:world-dash 2s ease-in-out infinite}
+#dress-up .dress-detail-icon .world-steam{animation:world-steam 3s ease-in-out infinite}
+#dress-up .voigt-dress-detail{display:block;position:relative;border:1px solid #d6b575;border-radius:18px;background:linear-gradient(145deg,#fff8e8,#f9ecd1);color:#58283a;margin:8px 0 0;padding:13px 13px 15px;box-shadow:0 0 0 3px #f1c87428,0 8px 22px #081e3366;text-align:center}
+#dress-up .dress-detail-icon{animation:none!important;width:100%;height:118px;display:grid;place-items:center;background:radial-gradient(ellipse at center,#4c8d8290,#153c54 75%);border:1px solid #c5ad7b;border-radius:12px;overflow:hidden;margin:0 0 10px}
+#dress-up .dress-detail-icon .dress-world-art{width:140px;height:118px;overflow:visible}
+#dress-up .dress-detail-copy h4{font:700 clamp(1.35rem,5vw,1.85rem)/1.1 Georgia,serif;color:#801f38;margin:7px 0}
+#dress-up .dress-detail-copy small{font-size:.7rem;color:#792a3c}
+#dress-up .dress-detail-copy .dress-intro{font-size:.83rem;line-height:1.45;color:#5e4735}
+#dress-up .dress-detail-copy .dress-instruction{background:#84243c;color:#fff4d6;border:1px solid #cba264;box-shadow:0 2px 5px #85243c28;font-size:.88rem;line-height:1.35}
+#dress-up .dress-source{font-size:.63rem;line-height:1.4;color:#6e584c;display:block;margin-top:8px}
+@keyframes world-levitate{0%,100%{transform:translateY(1px) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+@keyframes world-trail{to{stroke-dashoffset:-195}}
+@keyframes world-glimmer{0%,100%{opacity:.45}50%{opacity:1;filter:drop-shadow(0 0 4px #fff4ad)}}
+@keyframes world-snow{0%{transform:translate(0,-24px);opacity:0}20%,75%{opacity:.9}100%{transform:translate(9px,35px);opacity:0}}
+@keyframes world-aurora{from{transform:translateX(-8px);opacity:.18}to{transform:translateX(10px);opacity:.6}}
+@keyframes world-dash{0%,100%{transform:translateX(-5px) rotate(-6deg)}50%{transform:translateX(6px) translateY(-4px) rotate(6deg)}}
+@keyframes world-steam{0%,100%{opacity:.35;transform:translateY(1px)}50%{opacity:1;transform:translateY(-4px)}}
+@keyframes world-sky{to{background-position:37px 41px,78px 82px}}
+@media(prefers-reduced-motion:reduce){#dress-up *,#dress-up:before{animation:none!important;transition:none!important}}
