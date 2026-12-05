@@ -252,3 +252,10 @@ body:has(.pta-mobile-nav){padding-bottom:calc(64px + env(safe-area-inset-bottom)
 #dress-up .voigt-cinematic-art img{display:block;width:100%;height:100%;object-fit:cover}
 #dress-up .voigt-original-flyer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:11px 0 0;padding:10px 12px;border:1px solid #e9d4a2;border-radius:11px;background:#fff5df;color:#782238;font-weight:750;font-size:.78rem;text-decoration:none}
 #dress-up .voigt-original-flyer:focus-visible{outline:3px solid #ffd681;outline-offset:3px}
+
+/* Full-bleed cinematic posters already contain their dates and titles. Keep the labels available to assistive technology. */
+#dress-up .voigt-dress-track button[data-cinematic=portrait]{position:relative;padding:0!important;justify-content:center;align-self:center;background:#112950!important}
+#dress-up .voigt-dress-track button[data-cinematic=portrait] > small,#dress-up .voigt-dress-track button[data-cinematic=portrait] > strong{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap!important;border:0!important}
+#dress-up .voigt-portrait-art{aspect-ratio:2/3;width:100%;border-radius:14px;overflow:hidden}
+#dress-up .voigt-portrait-art img{object-fit:contain;width:100%;height:100%}
+#dress-up .voigt-dress-track{align-items:center}
