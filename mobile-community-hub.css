@@ -1,0 +1,45 @@
+#pta-photo-memories{padding:22px 0 30px!important;scroll-margin-top:100px;background:transparent;color:inherit}
+#pta-photo-memories .memories-heading{margin:0 0 14px}
+#pta-photo-memories h2{font-size:clamp(1.45rem,4vw,2rem);line-height:1.15;margin:5px 0;font-family:Plus Jakarta Sans,Inter,sans-serif;letter-spacing:-.04em}
+.memory-albums{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.memory-album{display:grid;gap:8px;border-radius:15px;overflow:hidden;text-decoration:none!important;background:#fff;color:#351d27!important;border:1px solid #eadfe0;box-shadow:0 4px 15px #50203312;transition:transform .2s}
+.memory-album:hover,.memory-album:focus-visible{transform:translateY(-3px)}
+.memory-album .album-art{display:grid;place-items:center;height:94px;font-size:56px;line-height:1;background:radial-gradient(circle at 80% 15%,#f4fbff80,transparent 45%),linear-gradient(135deg,#245e78,#b9d9e5);color:white}
+.memory-album.autumn .album-art{background:linear-gradient(135deg,#8a3928,#e5b56c);color:#fff5ce}
+.memory-album>span:last-child{padding:0 12px 12px;display:grid;gap:4px;line-height:1.25}
+.memory-album small{font-size:.65rem;font-weight:800;color:#8c2337}
+.memory-album strong{font-size:.85rem}
+#pta-photo-memories .memory-gallery-title{font-size:1.1rem;margin:18px 0 8px}
+#pta-photo-memories .memory-grid{margin:0;gap:8px}
+#pta-photo-memories .memory-grid>p{margin:0;padding:12px;background:#f8f4f3;border-radius:10px;font-size:.82rem;color:#51444a}
+#pta-photo-memories .memory-grid img{aspect-ratio:1;object-fit:cover;border-radius:10px}
+.memory-submit{margin-top:14px;border:1px solid #e1d5d7;border-radius:12px;padding:12px;background:#fff;color:#33252a}
+.memory-submit summary,.newsletter-compact summary{cursor:pointer;font-weight:750;display:flex;justify-content:space-between;align-items:center;list-style:none;font-size:.88rem}
+.memory-submit summary::-webkit-details-marker,.newsletter-compact summary::-webkit-details-marker{display:none}
+.memory-submit form{margin-top:14px}
+.memory-submit form label{font-size:.82rem}
+.modern-newsletter{background:#f8f3ef!important;color:#542432!important;padding:12px 0!important;border-top:1px solid #e8ddda}
+.modern-newsletter>.container{display:block!important;max-width:800px}
+.modern-newsletter .newsletter-compact{width:100%}
+.modern-newsletter .newsletter-compact[open] form{margin:10px 0 0}
+.modern-newsletter .newsletter-form{max-width:500px;border:1px solid #e9d8dc!important;padding:4px!important}
+.modern-newsletter .newsletter-form button{font-size:.8rem}
+.pta-mobile-nav{display:none}
+@media(max-width:640px){
+.site-header .header-inner{padding:7px 12px!important;min-height:62px!important;height:auto!important;gap:8px}
+.site-header .brand-approved-logo{max-width:130px!important;max-height:56px!important;width:auto!important;height:auto!important;object-fit:contain}
+.site-header .header-actions{gap:5px!important}
+.site-header .header-actions button{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;font-size:15px!important;padding:0!important}
+body:has(.pta-mobile-nav){padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+.pta-mobile-nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,1fr);z-index:80;background:#fff;border-top:1px solid #eadfe0;box-shadow:0 -4px 18px #34102014;padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:3px}
+.pta-mobile-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none!important;color:#73525a;font-size:.67rem;line-height:1.1;padding:6px;border-radius:12px;min-height:44px;font-weight:650}
+.pta-mobile-nav a[aria-current=page]{background:#f6e6e9;color:#8c2337}
+.pta-mobile-nav svg{width:22px;height:22px}
+.footer{padding:16px 0!important}
+.footer .footer-inner{display:grid!important;grid-template-columns:1fr 1fr!important;padding:0 16px!important;gap:12px!important}
+.footer .footer-inner>div:first-child{grid-column:1/-1}
+.footer .footer-inner h3{font-size:1rem!important;margin:0 0 5px!important}
+.footer .footer-inner p,.footer .footer-inner small{font-size:.72rem!important;line-height:1.35!important;margin:4px 0!important}
+.footer .footer-bottom{font-size:.65rem!important;padding:10px 16px!important;margin-top:10px!important}
+}
+@media(prefers-reduced-motion:reduce){.memory-album{transition:none}}
