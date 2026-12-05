@@ -125,3 +125,21 @@ body:has(.pta-mobile-nav){padding-bottom:calc(64px + env(safe-area-inset-bottom)
 @media(prefers-reduced-motion:reduce){.daily-art svg,.calendar-spark{animation:none!important}.ed-calendar #ed-days button{transition:none}}
 
 .voigt-dress-detail{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;margin-top:8px;padding:14px;background:#fff3d8;border:1px solid #e5c582;border-radius:14px;color:#512533}.dress-detail-icon{display:grid;place-items:center;width:56px;height:56px;border-radius:16px;background:#fffaf1;font-size:32px}.voigt-dress-detail small{font-size:.68rem;font-weight:750;color:#7b2637}.voigt-dress-detail h4{font:800 1rem/1.25 "Plus Jakarta Sans",Inter,sans-serif;margin:5px 0}.voigt-dress-detail p{font-size:.83rem;line-height:1.45;margin:0 0 7px}.dress-source{font-size:.63rem;color:#69534d}.voigt-dress-track button[aria-pressed=true]{outline:3px solid #e8aa30;outline-offset:1px}
+
+/* Holiday outfit cards — playful motion without altering school instructions. */
+.voigt-dress-track button[data-motion]{background:var(--dress-color)!important;color:#fff!important;box-shadow:0 3px 0 #38202455}
+.voigt-dress-track button[data-motion] strong{font-size:.77rem}
+.voigt-dress-track button[aria-pressed=true] span,.dress-detail-icon{animation:dress-bounce 2.5s ease-in-out infinite}
+.voigt-dress-track button[data-motion=star][aria-pressed=true] span,.dress-detail-icon[data-motion=star],.dress-detail-icon[data-motion=light],.voigt-dress-track button[data-motion=light][aria-pressed=true] span{animation:dress-twinkle 2s ease-in-out infinite}
+.voigt-dress-track button[data-motion=elf][aria-pressed=true] span,.dress-detail-icon[data-motion=elf],.dress-detail-icon[data-motion=scarf]{animation:dress-dance 1.9s ease-in-out infinite}
+.voigt-dress-track button[data-motion=cookie][aria-pressed=true] span,.dress-detail-icon[data-motion=cookie]{animation:dress-run 2s ease-in-out infinite}
+.dress-detail-icon[data-motion=moon],.dress-detail-icon[data-motion=pot]{animation:dress-float 3s ease-in-out infinite}
+.dress-detail-copy .dress-intro{font-size:.85rem;color:#654731}
+.dress-detail-copy .dress-instruction{color:#652038;padding:8px 10px;border-radius:9px;background:#fffaf1;margin:8px 0}
+.dress-detail-copy .dress-extra{padding:7px 9px;border-left:3px solid #d3a64b;color:#4c5538;background:#fffbef;font-size:.76rem}
+@keyframes dress-bounce{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
+@keyframes dress-twinkle{0%,100%{transform:scale(.93);filter:drop-shadow(0 0 0 #f5bb48)}50%{transform:scale(1.12) rotate(8deg);filter:drop-shadow(0 0 6px #f5bb48)}}
+@keyframes dress-dance{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg) translateY(-3px)}}
+@keyframes dress-run{0%,100%{transform:translateX(-3px) rotate(-8deg)}50%{transform:translateX(4px) rotate(8deg)}}
+@keyframes dress-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.voigt-dress-track button span,.dress-detail-icon{animation:none!important}}
