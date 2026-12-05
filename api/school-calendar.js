@@ -104,19 +104,26 @@ export default async function handler(req,res){
   try{
     const mealDate=String(req.query?.mealDate||'');
     if(mealDate){const menu=await mealForDate(mealDate);res.setHeader('Cache-Control','s-maxage=1800, stale-while-revalidate=3600');return res.status(200).json({ok:true,menu});}
-    const [voigtResp,districtResp]=await Promise.all([fetch(VOIGT_ICS,{headers:{accept:'text/calendar'},signal:AbortSignal.timeout(9000)}),fetch(DISTRICT_ICS,{headers:{accept:'text/calendar'},signal:AbortSignal.timeout(9000)}).catch(()=>null)]);
-    if(!voigtResp.ok) throw new Error('School calendar feed unavailable');
-    const voigtText=await voigtResp.text();
+    const [voigtResp,districtResp]=await Promise.all([fetch(VOIGT_ICS,{headers:{accept:'text/calendar'},signal:AbortSignal.timeout(9000)}).catch(()=>null),fetch(DISTRICT_ICS,{headers:{accept:'text/calendar'},signal:AbortSignal.timeout(9000)}).catch(()=>null)]);
+    
+    const voigtText=voigtResp?.ok ? await voigtResp.text() : '';
     const voigt=parseCalendar(voigtText,'Voigt Arts Integration Academy','https://voigt.roundrockisd.org/events?view=list-month');
     const district=districtResp?.ok?parseCalendar(await districtResp.text(),'Round Rock ISD','https://www.roundrockisd.org/events'):[];
     const academicDates=[
       ['2026-08-19','First day of school'],['2026-09-07','Labor Day — no school'],['2026-09-21','Student holiday / staff development'],['2026-10-09','Student holiday / staff development'],['2026-10-12','Student holiday / elementary conferences'],['2026-10-19','YOU Day — no school'],['2026-11-23','Fall Break — no school'],['2026-11-24','Fall Break — no school'],['2026-11-25','Fall Break — no school'],['2026-11-26','Fall Break — no school'],['2026-11-27','Fall Break — no school'],['2026-12-18','Student holiday / teacher work day'],['2026-12-21','Winter Break — no school'],['2026-12-22','Winter Break — no school'],['2026-12-23','Winter Break — no school'],['2026-12-24','Winter Break — no school'],['2026-12-25','Winter Break — no school'],['2026-12-28','Winter Break — no school'],['2026-12-29','Winter Break — no school'],['2026-12-30','Winter Break — no school'],['2026-12-31','Winter Break — no school'],['2027-01-01','New Year’s Day — no school'],['2027-01-04','Student holiday / staff development'],['2027-01-18','Martin Luther King Jr. Day — no school'],['2027-02-12','Student holiday / staff development'],['2027-02-15','YOU Day / Presidents Day — no school'],['2027-03-10','Student holiday / staff development'],['2027-03-15','Spring Break — no school'],['2027-03-16','Spring Break — no school'],['2027-03-17','Spring Break — no school'],['2027-03-18','Spring Break — no school'],['2027-03-19','Spring Break — no school'],['2027-03-26','Good Friday — no school'],['2027-05-27','Last day of school']
     ].map(([date,title])=>({id:'rrisd-academic-'+date,title,date,start:date,end:null,allDay:true,time:'All day',source:'RRISD 2026–27 adopted academic calendar',sourceUrl:'https://www.roundrockisd.org/o/rrisd/page/calendars',type:'District event',details:'District academic calendar date; check the official calendar for updates.'}));
-    const breaks=[['2026-11-23','2026-11-28','Fall Break'],['2026-12-21','2027-01-01','Winter Break'],['2027-03-15','2027-03-20','Spring Break']];
-    const ranges=breaks.map(([date,end,title])=>({...academicDates.find(e=>e.date===date),end,title:title+' — no school',details:title==='Winter Break'?'Winter Break runs December 21–31. January 1 is New Year’s Day; January 4 is a student holiday. Students return January 5, 2027.':'No school throughout the listed break.'}));
+    const breaks=[['2026-11-23','2026-11-28','Fall Break'],['2026-12-21','2027-01-02','Winter Break'],['2027-03-15','2027-03-20','Spring Break']];
+    const ranges=breaks.map(([date,end,title])=>({...academicDates.find(e=>e.date===date),end,title:title+' — no school',details:title==='Winter Break'?'Winter Break runs December 21 through January 1. January 4 is a student holiday. Students return January 5, 2027.':'No school throughout the listed break.'}));
+    const confirmed = [
+      {date:'2026-12-05',title:'RRISD Spanish Academic Meet',time:'All day'},
+      {date:'2026-12-07',end:'2026-12-12',title:'Fairy Tale Forest Book Fair',location:'Voigt Library',time:'Hours vary by day',details:'December 7–9, 7:30 a.m.–2:30 p.m. December 10, 7:30 a.m.–2 p.m. and 5:30–7 p.m. during Family Literacy Night. December 11, 7:30–11:30 a.m.'},
+      {date:'2026-12-09',title:'Violin Recital',start:'2026-12-09T18:00:00-06:00',end:'2026-12-09T19:00:00-06:00',time:'6–7 p.m.'},
+      {date:'2026-12-10',title:'Voigt Family Literacy Night: Writing Our Future!',start:'2026-12-10T17:30:00-06:00',end:'2026-12-10T19:00:00-06:00',time:'5:30–7 p.m.',details:'Participating kindergarten, first-grade and second-grade dancers meet in the gym at 5:15 p.m. for Holidays Around the World.'}
+    ].map(e=>({...e,id:'voigt-december-'+e.date,start:e.start||e.date,allDay:!e.start,type:'School event',source:'Voigt Elementary school announcement'}));
     const merged=[];
     const seen=new Set();
-    for(const e of [...ranges,...voigt,...district,...academicDates].filter(e=>!breaks.some(([start,end,title])=>e.date>=start&&e.date<end&&normalizeTitle(e.title).includes(normalizeTitle(title)))||ranges.includes(e))){
+    for(const e of [...ranges,...confirmed,...voigt,...district,...academicDates].filter(e=>!breaks.some(([start,end,title])=>e.date>=start&&e.date<end&&normalizeTitle(e.title).includes(normalizeTitle(title)))||ranges.includes(e))){
+      if(!confirmed.includes(e) && confirmed.some(c=>c.date<=e.date && e.date<=(c.allDay && c.end?new Date(Date.parse(c.end)-86400000).toISOString().slice(0,10):c.date) && ['bookfair','violinrecital','literacynight','spanishacademicmeet'].some(term=>normalizeTitle(c.title).replace(/ /g,'').includes(term)&&normalizeTitle(e.title).replace(/ /g,'').includes(term)))) continue;
       const key=dedupeKey(e);
       if(seen.has(key)||merged.some(x=>sameLoose(x,e))) continue;
       seen.add(key); merged.push(e);
@@ -173,7 +180,7 @@ export default async function handler(req,res){
     }
     merged.sort((a,b)=>String(a.start||a.date).localeCompare(String(b.start||b.date))||a.title.localeCompare(b.title));
     res.setHeader('Cache-Control','s-maxage=900, stale-while-revalidate=3600');
-    res.status(200).json({ok:true,events:merged,sources:{voigt:'https://voigt.roundrockisd.org/events?view=list-month'},sourceStatus:{school:'synced',district:districtResp?.ok?'live events + academic dates':'academic dates only; live feed unavailable',pta:'historical event only'},counts:{voigt:voigt.length,district:district.length,merged:merged.length}});
+    res.status(200).json({ok:true,events:merged,sources:{voigt:'https://voigt.roundrockisd.org/events?view=list-month'},sourceStatus:{school:voigtResp?.ok?'synced':'confirmed school announcements only',district:districtResp?.ok?'live events + academic dates':'academic dates only; live feed unavailable',pta:'historical event only'},counts:{voigt:voigt.length,district:district.length,merged:merged.length}});
   }catch(err){
     console.error(err);
     res.status(502).json({ok:false,error:'Official school calendars are temporarily unavailable.'});
