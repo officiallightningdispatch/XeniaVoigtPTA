@@ -15,7 +15,7 @@ export default async function handler(req,res){
   if(req.method==='POST'&&action==='submit'){
    const body=jsonBody(req);
    const name=cleanText(body.name,100),email=cleanText(body.email,180),caption=cleanText(body.caption,250);
-   if(body.event!=='viking-quest-2026'||!name||!/^\S+@\S+\.\S+$/.test(email)||body.permission!==true)return send(res,400,{error:'Name, email, event, and photo permission are required.'});
+   if(!['viking-quest-2026','winter-fun-run-2026'].includes(body.event)||!name||!/^\S+@\S+\.\S+$/.test(email)||body.permission!==true)return send(res,400,{error:'Name, email, event, and photo permission are required.'});
    if(body.website)return send(res,200,{ok:true});
    const input=String(body.image||'');
    const match=/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(input);
@@ -28,7 +28,8 @@ export default async function handler(req,res){
    return send(res,201,{ok:true});
   }
   if(req.method==='GET'&&action==='approved'){
-   const rows=await sql`SELECT id,caption FROM pta_event_photos WHERE event_slug='viking-quest-2026' AND status='approved' ORDER BY created_at DESC LIMIT 80`;
+   const event=req.query.event==='winter-fun-run-2026'?'winter-fun-run-2026':'viking-quest-2026';
+   const rows=await sql`SELECT id,caption FROM pta_event_photos WHERE event_slug=${event} AND status='approved' ORDER BY created_at DESC LIMIT 80`;
    return send(res,200,{photos:rows.map(r=>({id:r.id,caption:r.caption,url:'/api/event-photos?action=image&id='+r.id}))});
   }
   if(req.method==='GET'&&action==='image'){
