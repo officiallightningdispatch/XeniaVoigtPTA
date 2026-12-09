@@ -379,6 +379,7 @@ const funRunDonors=[
   ["Toybrary Austin","https://toybraryaustin.com/","/assets/partners/approved-toybrary.svg","A $60 play pass"],
   ["Rowing Dock","https://www.rowingdock.com/","https://www.texasexes.org/sites/default/files/Rowing%20Dock%20logo.jpg","Two one-hour rental passes"],
   ["Georgetown Palace Theatre","https://www.georgetownpalace.org/","https://www.eventeny.com/users/pic/1242925-business-logo-dr3zvgmht1w01741634829-600.jpg","Four tickets for the 2027 season"],
+  ["Monster Mini Golf","https://monsterminigolf.com/locations/us/tx/round-rock/","/assets/partners/approved-monster-mini-golf.svg","Four mini-golf tickets"],
   ["DJ Motivate","https://linktr.ee/djmotivate","","Donated DJ services"]
 ];
 function funRunDonorSection(){
