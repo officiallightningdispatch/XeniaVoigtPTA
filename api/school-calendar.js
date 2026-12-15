@@ -179,9 +179,11 @@ export default async function handler(req,res){
     for(const event of upcomingPtaEvents){
       if(!merged.some(existing=>sameLoose(existing,event)))merged.push(event);
     }
+    const dance={id:'voigt-pta-valentines-2027',title:'Valentine’s Day Family Dance & Silent Auction',date:'2027-02-12',start:'2027-02-12T17:00:00-06:00',end:null,allDay:false,time:'5:00 PM',location:'Xenia Voigt Arts Integration Academy',details:'Save the date! A family celebration and silent auction.',source:'Xenia Voigt PTA',sourceUrl:'/valentines-dance',type:'PTA event'};
+    if(!merged.some(e=>sameLoose(e,dance)))merged.push(dance);
     merged.sort((a,b)=>String(a.start||a.date).localeCompare(String(b.start||b.date))||a.title.localeCompare(b.title));
     res.setHeader('Cache-Control','s-maxage=900, stale-while-revalidate=3600');
-    res.status(200).json({ok:true,events:merged,sources:{voigt:'https://voigt.roundrockisd.org/events?view=list-month'},sourceStatus:{school:voigtResp?.ok?'synced':'confirmed school announcements only',district:districtResp?.ok?'live events + academic dates':'academic dates only; live feed unavailable',pta:'historical event only'},counts:{voigt:voigt.length,district:district.length,merged:merged.length}});
+    res.status(200).json({ok:true,events:merged,sources:{voigt:'https://voigt.roundrockisd.org/events?view=list-month'},sourceStatus:{school:voigtResp?.ok?'synced':'confirmed school announcements only',district:districtResp?.ok?'live events + academic dates':'academic dates only; live feed unavailable',pta:'published PTA events'},counts:{voigt:voigt.length,district:district.length,merged:merged.length}});
   }catch(err){
     console.error(err);
     res.status(502).json({ok:false,error:'Official school calendars are temporarily unavailable.'});

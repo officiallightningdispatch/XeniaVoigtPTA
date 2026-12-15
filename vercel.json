@@ -3,6 +3,10 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/valentines-dance",
+      "destination": "/"
+    },
+    {
       "source": "/fun-run",
       "destination": "/"
     },
@@ -227,6 +231,15 @@
     },
     {
       "source": "/sponsors",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/valentines-dance",
       "headers": [
         {
           "key": "Cache-Control",
