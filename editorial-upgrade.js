@@ -45,17 +45,17 @@ const resources=[
 ['School Information','2026–27 RRISD academic calendars','District-approved academic calendar, holidays, breaks and school-year dates.','https://www.roundrockisd.org/o/rrisd/page/calendars','Official district calendar'],
 ['School Information','Round Rock ISD','District information, student and family services and announcements.','https://www.roundrockisd.org/','Official']
 ];
-async function displayMeals(date,target){
+async function displayMeals(date,target,special=date==='2026-12-17'?'Annual Pancake Breakfast':''){
  const el=document.getElementById(target);if(!el)return;
  const base='https://roundrockisd.nutrislice.com/menu/voigt-elementary-school/';
  const dateLabel=new Date(date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
  const render=(breakfast,lunch)=>{
    const group=(name,items,kind)=>{
      const href=base+kind+'?isRunningInMobileApp=true';
-     const contents=Array.isArray(items)&&items.length
+     const contents=kind==='breakfast'&&special?'<span class="ed-meal-summary voigt-special-breakfast"><strong>'+esc(special)+'</strong><small>School-announced special breakfast. Regular cafeteria offerings may differ.</small></span>':Array.isArray(items)&&items.length
        ?'<span class="ed-meal-summary">'+items.map(esc).join(' · ')+'</span>'
        :'<span class="ed-meal-summary">See the district’s daily menu for current choices.</span>';
-     return '<div class="ed-meal-row"><strong>'+name+'</strong>'+contents+'<a href="'+href+'" target="_blank" rel="noopener noreferrer" aria-label="Open official Voigt '+name.toLowerCase()+' menu">View menu ↗</a></div>';
+     return '<div class="ed-meal-row"><strong>'+name+'</strong>'+contents+'<a href="'+href+'" target="_blank" rel="noopener noreferrer" aria-label="Open official Voigt '+name.toLowerCase()+' menu">'+(kind==='breakfast'&&special?'Regular menu ↗':'View menu ↗')+'</a></div>';
    };
    el.innerHTML='<div class="ed-meal-compact"><div class="ed-meal-compact-title">Voigt meals · '+esc(dateLabel)+'</div>'+group('Breakfast',breakfast,'breakfast')+group('Lunch',lunch,'lunch')+'<p class="ed-meal-note">Official Round Rock ISD menus; selections may change.</p></div>';
  };
@@ -411,11 +411,58 @@ const dailyStyle=document.createElement('style');dailyStyle.textContent=String.r
 .voigt-expanded-day .ed-event h4,.voigt-expanded-day .voigt-observance h4,.voigt-expanded-day .voigt-day-copy h4{font-size:clamp(1rem,4.5vw,1.35rem)!important;text-shadow:none!important}
 .voigt-expanded-day .voigt-empty-day{font-size:.87rem;margin:12px 0 0}
 @media(max-width:550px){.voigt-expanded-day .voigt-dress-inner{display:flex!important;flex-direction:column!important;align-items:stretch!important}.voigt-expanded-day .voigt-day-art{width:100%!important;max-width:100%!important}.voigt-expanded-day .voigt-day-art img{max-height:330px;object-fit:contain}.voigt-expanded-day .voigt-day-art svg{max-height:260px}.voigt-expanded-day .voigt-day-copy{width:100%!important}}
+ 
+.voigt-expanded-day .voigt-day-header{margin-bottom:7px!important}
+.voigt-expanded-day #ed-agenda-title{display:block!important;visibility:visible!important;color:inherit!important;font-size:1.02rem!important;font-weight:800!important;line-height:1.25!important}
+.voigt-expanded-day .voigt-forecast-line{padding:4px 0 8px!important;gap:8px!important}
+.voigt-expanded-day .voigt-forecast-copy p{margin:3px 0!important;font-size:.82rem!important}
+.voigt-expanded-day .voigt-forecast-line small,.voigt-expanded-day .voigt-forecast-line a{font-size:.72rem!important}
+.voigt-closed-notice{padding:10px 0;border-bottom:1px solid #dce3ea}
+.voigt-closed-notice strong,.voigt-closed-notice small{display:block}
+.voigt-closed-notice small{font-size:.8rem}
+.voigt-compact-event{padding:12px 0;border-bottom:1px solid #dce3ea;display:grid;gap:4px;min-width:0}
+.voigt-compact-type{font-size:.68rem;font-weight:750;text-transform:uppercase;letter-spacing:.055em;opacity:.8}
+.voigt-compact-title{font-size:1rem;line-height:1.3}
+.voigt-compact-event p,.voigt-compact-event small{margin:0!important;font-size:.82rem;line-height:1.45}
+.voigt-compact-links{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:.75rem}
+.voigt-event-art{margin:3px 0;font-size:.8rem}
+.voigt-event-art summary{cursor:pointer;font-weight:650}
+.voigt-event-art picture,.voigt-event-art svg{display:block;max-width:100%;margin-top:8px}
+.voigt-event-art img{display:block;width:auto;max-width:100%;max-height:340px;margin:8px auto;border-radius:8px}
+.voigt-special-breakfast strong,.voigt-special-breakfast small{display:block}
+.voigt-special-breakfast strong{color:inherit;font-weight:800}
+.voigt-special-breakfast small{font-size:.72rem;margin-top:4px}
+.voigt-expanded-day .ed-meal-compact-title{display:none!important}
+.voigt-expanded-day .ed-meal-row{padding:7px 0!important}
+.voigt-expanded-day .ed-meal-note{font-size:.72rem!important;margin:6px 0!important;padding:0!important;background:transparent!important}
 @media(prefers-reduced-motion:reduce){.voigt-expanded-day *{scroll-behavior:auto!important}}
 `;
 document.head.appendChild(dailyStyle);
 async function loadDayWeather(){try{const opt={signal:AbortSignal.timeout(9000),headers:{Accept:'application/geo+json'}};const p=await fetch('https://api.weather.gov/points/30.5083,-97.6789',opt);if(!p.ok)throw Error('weather point');const j=await p.json();const u=new URL(j.properties.forecast);if(u.origin!=='https://api.weather.gov')throw Error('weather source');const f=await fetch(u.href,{signal:AbortSignal.timeout(9000),headers:{Accept:'application/geo+json'}});if(!f.ok)throw Error('forecast');const data=await f.json();if(!Array.isArray(data.properties?.periods))throw Error('weather data');for(const period of data.properties.periods){if(period.isDaytime&&Number.isFinite(period.temperature))weatherByDay.set(period.startTime.slice(0,10),period);}weatherStatus='ready';}catch{weatherStatus='error';}dailyGuide(selected);}
 
+
+
+const knownClosed=new Set(["2026-09-07","2026-09-21","2026-10-09","2026-10-12","2026-10-19","2026-11-23","2026-11-24","2026-11-25","2026-11-26","2026-11-27","2026-12-18","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-28","2026-12-29","2026-12-30","2026-12-31","2027-01-01","2027-01-04","2027-01-18","2027-02-12","2027-02-15","2027-03-10","2027-03-15","2027-03-16","2027-03-17","2027-03-18","2027-03-19","2027-03-26"]);
+const closureEvent=e=>e.kind!=='observance'&&/no school|students?[’']?\s+holiday|school holiday|(?:teacher|staff)\s+work\s*day|campus closed|schools? closed|(?:fall|winter|spring|summer|thanksgiving)\s+break/i.test(e.title||'')&&!/return|ends?|reminder|celebration/i.test(e.title||'');
+function schoolStatus(day){
+ const weekday=new Date(day+'T12:00:00').getDay(),notice=events.find(e=>covers(e,day)&&closureEvent(e));
+ if(notice||knownClosed.has(day))return {closed:true,label:notice?.title||'Student holiday · no school'};
+ if(weekday===0||weekday===6)return {closed:true,label:'Weekend · no school'};
+ if(day<'2026-08-19'||day>'2027-05-27')return {closed:true,label:'Outside the published 2026–27 school term'};
+ return {closed:false,label:''};
+}
+function compactEvent(e){
+ const dress=e.kind==='dress',obs=e.kind==='observance',staff=dress&&e.date==='2026-12-18',d=dress?dressDays.find(row=>row[0]===e.date):null,copy=d?dressEditorial[d[0]]:null;
+ if(dress&&!d)return '';
+ const type=staff?'Staff activity':dress?'Dress-up day':obs?'Cultural observance':e.type==='PTA event'?'PTA event':e.type==='District event'?'District event':'School event';
+ const title=dress?(copy?.[0]||d[1]):e.title,desc=dress?(copy?.[2]||d[2]):(e.details||e.description||'');
+ let media='';
+ if(dress){const n=Number(e.date.slice(-2));if(e.date>='2026-12-07'){const loop=n===7?'voigt-santa-arrival':'voigt-dec'+n+'-loop',still=n===7?'voigt-santa-still':'voigt-dec'+n+'-still';media='<picture><source media="(prefers-reduced-motion: reduce)" srcset="/assets/flyers/'+still+'.webp"><img src="/assets/flyers/'+loop+'.webp" loading="lazy" decoding="async" alt="'+esc(title)+' illustrated announcement"></picture>';}else if(archivedDressArt[e.date])media=archivedDressArt[e.date];media+='<a href="/assets/flyers/2026-december-dress-up-days.jpeg" target="_blank" rel="noopener">Original school flyer ↗</a>';}
+ else if(e.id==='voigt-december-2026-12-07')media=bookFairFlyer();
+ const links=(!dress&&e.sourceUrl?'<a href="'+esc(e.sourceUrl)+'">'+(obs?'Learn more':'Event source')+' ↗</a>':'')+(!dress&&!obs&&lastDay(e)>=todayKey()?'<button type="button" data-download="'+esc(e.id||e.title+'|'+e.date)+'">Add to calendar ↓</button>':'');
+ const time=!dress&&!obs&&e.time&&e.time!=='All day'?' · '+esc(e.time):'';
+ return '<article class="voigt-compact-event"><span class="voigt-compact-type">'+esc(type)+time+'</span><strong class="voigt-compact-title">'+esc(title)+'</strong>'+(desc?'<p>'+esc(desc)+'</p>':'')+(obs?'<small>Community observance; not a school closure.</small>':'')+(e.location&&!dress?'<small>'+esc(e.location)+'</small>':'')+(media?'<details class="voigt-event-art"><summary>View illustrated announcement</summary>'+media+'</details>':'')+(links?'<div class="voigt-compact-links">'+links+'</div>':'')+'</article>';
+}
 
 function render(){
 const grid=document.getElementById('ed-days'),wasOpen=!!grid.querySelector('.ed-meal-calendar[open]'),oldDay=grid.querySelector('.voigt-expanded-day')?.dataset.expandedDate;
@@ -432,12 +479,12 @@ for(let i=0;i<count;i++){
  if(i%7===6&&selectedIndex>=i-6&&selectedIndex<=i&&selected){
  const list=f.filter(e=>covers(e,selected)).sort((a,b)=>(a.kind==='dress'?0:a.kind==='observance'?1:2)-(b.kind==='dress'?0:b.kind==='observance'?1:2));
  const label=new Date(selected+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
- const weekend=[0,6].includes(new Date(selected+'T12:00:00').getDay());
- html+='<section class="voigt-expanded-day" id="dress-up" data-expanded-date="'+selected+'" aria-labelledby="ed-agenda-title"><div class="voigt-day-header"><h3 id="ed-agenda-title">'+esc(label)+'</h3><button type="button" data-close-day aria-label="Collapse date details">Close ×</button></div><div id="voigt-daily-guide" aria-live="polite"></div>'+(!weekend?'<details class="ed-meal-calendar"'+(wasOpen&&oldDay===selected?' open':'')+'><summary>School meals · breakfast &amp; lunch</summary><div id="ed-calendar-meals" class="ed-meal-host" aria-live="polite"></div></details>':'')+'<div id="ed-agenda-list">'+(list.map(card).join('')||'<p class="voigt-empty-day">No published events for this date.</p>')+'</div></section>';
+ const status=schoolStatus(selected),special=selected==='2026-12-17'?'Annual Pancake Breakfast':''; const visibleEvents=list.filter(e=>!closureEvent(e));
+ html+='<section class="voigt-expanded-day" id="dress-up" data-expanded-date="'+selected+'" aria-labelledby="ed-agenda-title"><div class="voigt-day-header"><strong id="ed-agenda-title" role="heading" aria-level="3">'+esc(label)+'</strong><button type="button" data-close-day aria-label="Collapse date details">×</button></div><div id="voigt-daily-guide" aria-live="polite"></div>'+(status.closed?'<div class="voigt-closed-notice"><strong>No school for students</strong><small>'+esc(status.label)+'</small></div>':'')+(!status.closed?'<details class="ed-meal-calendar"'+(wasOpen&&oldDay===selected?' open':'')+'><summary>School meals'+(special?' · '+esc(special):'')+'</summary><div id="ed-calendar-meals" class="ed-meal-host" aria-live="polite"></div></details>':'')+'<div id="ed-agenda-list">'+(visibleEvents.map(compactEvent).join('')||(status.closed?'':'<p class="voigt-empty-day">No published events for this date.</p>'))+'</div></section>';
  }
 }
 grid.innerHTML=html;dailyGuide(selected);
-const meals=grid.querySelector('.ed-meal-calendar');if(meals){let loaded=false;const load=()=>{if(meals.open&&!loaded&&selected){loaded=true;displayMeals(selected,'ed-calendar-meals');}};meals.addEventListener('toggle',load);load();}
+const meals=grid.querySelector('.ed-meal-calendar');if(meals){let loaded=false;const load=()=>{if(meals.open&&!loaded&&selected&&!schoolStatus(selected).closed){loaded=true;displayMeals(selected,'ed-calendar-meals');}};meals.addEventListener('toggle',load);load();}
 }
 function selectDay(date){selected=date; if(date)month=new Date(Number(date.slice(0,4)),Number(date.slice(5,7))-1,1);render();}
 document.getElementById('ed-prev').onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()-1,1);selected=null;render();};
