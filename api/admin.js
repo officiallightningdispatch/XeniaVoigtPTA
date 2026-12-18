@@ -96,7 +96,7 @@ async function handlePasswordChange(sql,req,body,res){
 }
 
 const categories=new Set(['Auction','Refreshments','Flowers','Event services','Other']);
-const statuses=new Set(['verify','submitted','conditional','quote','offered','accepted','received','declined','hold','fulfilled']);
+const statuses=new Set(['verify','submitted','conditional','quote','offered','accepted','received','declined','not_pursued','hold','fulfilled']);
 const date=v=>{if(!v)return null; const s=String(v); if(!/^\d{4}-\d{2}-\d{2}$/.test(s)||!Number.isFinite(Date.parse(s))||new Date(s).toISOString().slice(0,10)!==s)throw Error('Invalid date');return s;};
 async function handleValentineTracker(req,res){
   res.setHeader('Cache-Control','private, no-store');
