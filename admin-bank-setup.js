@@ -24,30 +24,30 @@
   }
 
   async function render(){
-    const root=document.getElementById('adminRoot');
-    if(!root)return false;
+    const mount=document.getElementById('bankSetupMount');
+    if(!mount||!document.getElementById('bankSetupDetails')?.open)return false;
     let data;
-    try{data=await api();}catch{return false;}
-    if(!data)return false;
+    try{data=await api();}catch{mount.innerHTML='<p>Banking setup unavailable. Close and reopen this section to retry.</p>';return false;}
+    if(!data||!mount.isConnected)return false;
 
     let el=document.getElementById('donationBankSetup');
     if(!el){
       el=document.createElement('section');
       el.id='donationBankSetup';
-      el.className='admin-card';
-      root.prepend(el);
+      el.className='board-bank-settings';
+      mount.replaceChildren(el);
     }
 
     if(!data.authorized){
       const d=data.details||{};
-      el.innerHTML=`<div class="admin-section-title"><h2>Donation banking setup</h2><p>${esc(statusCopy(data.status))}</p></div>
+      el.innerHTML=`<div class="admin-section-title"><h3>Banking details</h3><p>${esc(statusCopy(data.status))}</p></div>
         <div class="admin-callout"><strong>Privacy:</strong> full bank-account information is only available to the PTA President and Treasurer. Other board members can see setup status only.</div>
         ${data.status==='details_saved'?`<div class="admin-finance-grid" style="margin-top:12px"><div class="admin-finance-card"><strong>${esc(d.bankName||'Bank connected for setup')}</strong><span>Bank</span></div><div class="admin-finance-card"><strong>•••• ${esc(d.accountLast4||'')}</strong><span>Account ending</span></div><div class="admin-finance-card"><strong>${esc(data.updatedBy||'Board')}</strong><span>Last updated by</span></div></div>`:''}`;
       return true;
     }
 
     const d=data.details||{};
-    el.innerHTML=`<div class="admin-section-title"><h2>Donation banking setup</h2><p>Enter the PTA banking information needed to activate secure online monetary donations.</p></div>
+    el.innerHTML=`<div class="admin-section-title"><h3>Banking details</h3><p>Enter the PTA banking information needed to activate secure online monetary donations.</p></div>
       <div class="admin-callout"><strong>Secure handling:</strong> routing and account numbers are encrypted before they are stored. Do not enter Social Security numbers, dates of birth, passwords, PINs, or online-banking credentials here. Any identity verification requested by the payment provider should be completed directly with that provider.</div>
       <form id="bankSetupForm" class="admin-bank-form" style="margin-top:16px">
         <div class="admin-bank-grid">
@@ -108,7 +108,13 @@
     return true;
   }
 
-  let attempts=0;
-  const boot=setInterval(async()=>{attempts++; if(await render()||attempts>40)clearInterval(boot);},500);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
+  function attach(){
+    const detail=document.getElementById('bankSetupDetails');
+    if(!detail||detail.dataset.bankBound)return;
+    detail.dataset.bankBound='true';
+    detail.addEventListener('toggle',()=>{if(detail.open&&!document.getElementById('donationBankSetup'))render();});
+  }
+  attach();
+  const main=document.getElementById('main');
+  if(main)new MutationObserver(attach).observe(main,{childList:true,subtree:true});
 })();

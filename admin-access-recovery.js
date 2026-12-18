@@ -1,5 +1,5 @@
 (()=> {
-  if((location.pathname.replace(/\\/index\\.html$/,'').replace(/\\/$/,'')||'/')!=='/admin')return;
+  if((location.pathname.replace(/\/index\.html$/,'').replace(/\/$/,'')||'/')!=='/admin')return;
   const SESSION='voigt-pta-board-session';
   const main=document.querySelector('main#main');
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

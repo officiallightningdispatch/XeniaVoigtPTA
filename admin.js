@@ -23,41 +23,22 @@
     inventory:DRIVE_SHEET+'#gid=368953264',
     trunkSheet:DRIVE_SHEET+'#gid=1047695151'
   };
-  const finance={annualBudget:'$9,917.48',bankBalance:'$3,494.20',income:'$9,973.00',netIncome:'$55.52',festivalBudget:'$300',festivalActual:'$0'};
   const roleData={
-    'President':{
-      headline:'Executive command center',
-      intro:'Board visibility, approvals, priorities, finances, and cross-team accountability in one place.',
-      tasks:['Review open board decisions and contracts','Confirm owners and deadlines for priority work','Monitor budget, bank position, and event commitments','Keep board members aligned on unresolved items'],
-      links:[['PTA master workbook',DRIVE_SHEET,'Members, contacts, calendar, budget, sponsors, communications and reminders'],['2026 Festival archive',DRIVE.command,'Historical event records and closeout'],['Budget',DRIVE.budget,'Annual budget and actuals'],['Important dates',DRIVE.dates,'PTA deadlines and reminders']]
-    },
-    'Vice President':{
-      headline:'Operations & board support',
-      intro:'A cross-functional view for keeping projects moving and stepping into gaps across the board.',
-      tasks:['Track cross-board action items','Back up president on approvals and follow-through','Watch event, volunteer and sponsor bottlenecks','Coordinate owners when work crosses roles'],
-      links:[['PTA master workbook',DRIVE_SHEET,'Core operating workbook'],['Important dates',DRIVE.dates,'School-year deadlines'],['Contacts',DRIVE.contacts,'PTA and community contacts'],['Events calendar',DRIVE.events,'School-year PTA events']]
-    },
-    'Communications Chair & Secretary':{
-      headline:'Communications & records studio',
-      intro:'Messaging, newsletters, meeting records, reminders, and board communications organized around the official PTA files.',
-      tasks:['Prepare current newsletters and December school-year updates','Coordinate Fun Run appreciation and approved results announcements','Maintain meeting agenda, notes and follow-up records','Keep families informed across approved channels'],
-      links:[['Communications plan',DRIVE.comms,'Newsletter and channel checklist'],['Events calendar',DRIVE.events,'Dates that drive messaging'],['PTA contacts',DRIVE.contacts,'Contact reference'],['PTA master workbook',DRIVE_SHEET,'Source workbook']]
-    },
-    'Treasurer':{
-      headline:'Finance & controls center',
-      intro:'Budget, actuals, bank position, sponsorship activity, and event spend controls at a glance.',
-      tasks:['Reconcile actual expenses and income','Reconcile completed event income, expenses and outstanding obligations','Review sponsor/donor activity for financial follow-up','Flag any contract or reimbursement that needs board approval'],
-      links:[['Budget',DRIVE.budget,'Annual budget, bank balance and actuals'],['Sponsor list',DRIVE.sponsors,'Current and previous funders'],['Historical donor requests',DRIVE.historicalDonors,'Prior-year donor reference'],['PTA master workbook',DRIVE_SHEET,'School-year financial reference']]
-    },
-    'Vice President of Community Engagement & Special Events':{
-      headline:'Community engagement & events command center',
-      intro:'Your event, partner, vendor, volunteer, donor, logistics and follow-up workspace.',
-      tasks:['Coordinate Fun Run prize distribution and sponsor appreciation','Confirm outstanding donations and hand off reconciliation to the treasurer','Coordinate December 16 teacher appreciation coffee cart with the board','Maintain community partner and volunteer relationships','Develop future event proposals for board review'],
-      links:[['PTA master workbook',DRIVE_SHEET,'Current school-year operations'],['Events calendar',DRIVE.events,'Upcoming activities'],['Sponsor list',DRIVE.sponsors,'Partner outreach and follow-up'],['Contacts',DRIVE.contacts,'Community and volunteer contacts']]
-    }
+    'President':{tasks:['Review board decisions and confirm owners and deadlines','Review current budget and obligations','Coordinate board approvals']},
+    'Vice President':{tasks:['Coordinate cross-board tasks and follow-through','Support event and volunteer planning']},
+    'Communications Chair & Secretary':{tasks:['Prepare family communications for upcoming events','Maintain meeting agendas, minutes and follow-ups']},
+    'Treasurer':{tasks:['Maintain verified income, expense and budget records','Review donation fulfillment with the fundraising chair']},
+    'Fundraising Chair':{tasks:['Track sponsorship commitments and donation receipt','Coordinate fundraising plans and sponsor recognition','Share verified proceeds and expenses with the treasurer']}
   };
-
-  const style=document.createElement('style');style.textContent='@media(max-width:640px){.admin-shell .admin-section-title{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:4px!important}.admin-shell .admin-section-title h2,.admin-shell .admin-section-title p{margin:0!important}.admin-shell .admin-card,.admin-shell .admin-finance-card{padding:16px!important}.admin-shell .admin-resource-link{padding:14px!important}.admin-shell .admin-role-item{padding:12px!important}.admin-shell .admin-finance-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.admin-shell .admin-finance-card strong{font-size:clamp(18px,5vw,26px)!important;overflow-wrap:anywhere}}';document.head.append(style);
+  const sections=[['overview','Overview'],['valentine','Fundraising'],['events','Events'],['submissions','Applications'],['finance','Finance'],['resources','Board resources']];
+  const roleLabel=member=>member.username==='brittani'?'Fundraising Chair':member.role||'Board member';
+  const isFestival=x=>/fall[ -]?festival|viking[ -]?quest|trunk[ -]?or[ -]?treat|october 23,? 2026/i.test([x.event,x.payload?.event,x.payload?.eventName,x.payload?.otherEvent].join(' '));
+  const isOldVendor=x=>isFestival(x)||x.payload?.futureInterestAccepted!==true;
+  const isOldVolunteer=x=>isFestival(x)||/fun run|boosterthon/i.test(x.event||'')&&String(x.created_at||'').slice(0,10)<='2026-12-04';
+  const boardMoney=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(Number(n)||0);
+  const dateText=v=>new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(v+'T12:00:00Z'));
+  function changePanel(name){document.getElementById('adminRoot')?.querySelector('[data-panel="'+name+'"]')?.click();}
+  function kpi(value,label){return '<div class="admin-kpi"><div class="num">'+esc(value)+'</div><div class="label">'+esc(label)+'</div></div>';}
   function esc(s){return String(s??'').replace(/[&<>'\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','\"':'&quot;'}[c]));}
   function humanKey(k){return String(k||'').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/[_-]+/g,' ').replace(/\b\w/g,m=>m.toUpperCase());}
   function showValue(v){
@@ -73,7 +54,8 @@
   function resourceLink(title,url,desc){return `<a class="admin-resource-link" href="${url}" target="_blank" rel="noopener"><span>${esc(title)}<small>${esc(desc)}</small></span><span>↗</span></a>`;}
 
   function loginScreen(message=''){
-    main.innerHTML=`<section class="admin-shell"><div class="container admin-login"><div class="admin-login-card"><span class="mini-label">PTA BOARD ACCESS</span><h1>Board workspace</h1><p>Use your board username (nikki, john, veronica, or rudy) or the email address on file. To reset your password, enter your username and choose the reset link button.</p><form id="adminLogin"><label>Board username or email<input id="adminUsername" type="text" autocomplete="username" autocapitalize="none" placeholder="nikki or your board email" required></label><label>Password<input id="adminPassword" type="password" autocomplete="current-password" required></label><button class="btn primary" type="submit">Sign in</button></form><div id="adminStatus" class="newsletter-status">${esc(message)}</div></div></div></section>`;
+    document.body.classList.remove('board-workspace');
+    main.innerHTML=`<section class="admin-shell"><div class="container admin-login"><div class="admin-login-card"><span class="mini-label">PTA BOARD ACCESS</span><h1>Board workspace</h1><p>Sign in with your board username or email address.</p><form id="adminLogin"><label>Board username or email<input id="adminUsername" type="text" autocomplete="username" autocapitalize="none" placeholder="Username or board email" required></label><label>Password<input id="adminPassword" type="password" autocomplete="current-password" required></label><button class="btn primary" type="submit">Sign in</button></form><div id="adminStatus" class="newsletter-status">${esc(message)}</div></div></div></section>`;
     const form=document.getElementById('adminLogin'),status=document.getElementById('adminStatus');
     form.addEventListener('submit',async e=>{
       e.preventDefault(); status.textContent='Signing in…';
@@ -102,15 +84,36 @@
   }
   async function load(session){
     main.innerHTML=`<section class="admin-shell"><div class="container admin-login"><div class="admin-login-card"><p>Loading your workspace…</p></div></div></section>`;
-    const r=await fetch('/api/admin',{headers:{'x-admin-session':session},cache:'no-store'}); const j=await r.json().catch(()=>({}));
-    if(r.status===403&&j.mustChangePassword)return passwordChangeScreen(session,j.member||{});
-    if(!r.ok){sessionStorage.removeItem(sessionName);return loginScreen(j.error||'Please sign in again.');}
-    render(j,session);
-    loadNextEvent();
+    try{
+      const r=await fetch('/api/admin',{headers:{'x-admin-session':session},cache:'no-store'}); const j=await r.json().catch(()=>({}));
+      if(r.status===403&&j.mustChangePassword)return passwordChangeScreen(session,j.member||{});
+      if(r.status===401||r.status===403){sessionStorage.removeItem(sessionName);return loginScreen(j.error||'Please sign in again.');}
+      if(!r.ok)throw Error(j.error||'Workspace unavailable.');
+      render(j,session);
+      loadNextEvent();
+    }catch(err){
+      main.innerHTML='<section class="admin-shell"><div class="container admin-login"><div class="admin-login-card"><h1>Workspace unavailable</h1><p>'+esc(err.message)+'</p><button class="btn primary" id="retryWorkspace">Try again</button></div></div></section>';
+      document.getElementById('retryWorkspace').onclick=()=>load(session);
+    }
   }
   async function loadNextEvent(){
-    const el=document.getElementById('nextPtaEvent');if(!el)return;
-    try{const r=await fetch('/api/school-calendar');if(!r.ok)throw Error();const j=await r.json();const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());const e=(j.events||[]).filter(x=>x.type==='PTA event'&&x.date>=today).sort((a,b)=>a.date.localeCompare(b.date))[0];if(!e){el.innerHTML='<h2>Next PTA event</h2><p>No upcoming PTA event is currently listed. Confirm the next date with the board.</p>';return;}const date=new Intl.DateTimeFormat('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(e.date+'T12:00:00Z'));const tasks=/coffee cart/i.test(e.title)?['Confirm refreshments, supplies and budget','Coordinate volunteers, setup and staff communications','Confirm partner support if needed']:['Confirm event scope, owners and budget','Coordinate volunteers, supplies and communications','Review partner support and outstanding decisions'];el.innerHTML='<span class="mini-label">NEXT PTA EVENT</span><h2>'+esc(e.title)+'</h2><p>'+esc(date)+' · '+esc(e.time||'Time to be confirmed')+'</p><div class="admin-role-list">'+tasks.map(t=>'<div class="admin-role-item"><span class="dot"></span><div>'+esc(t)+'</div></div>').join('')+'</div><p><a href="/events">View calendar</a></p>';}catch{el.innerHTML='<h2>Next PTA event</h2><p>Calendar temporarily unavailable. Check the official event calendar.</p><a href="/events">View calendar</a>';}
+    const el=document.getElementById('nextPtaEvent'),list=document.getElementById('upcomingEvents');
+    if(!el||!list)return;
+    try{
+      const r=await fetch('/api/school-calendar',{cache:'no-store'});
+      if(!r.ok)throw Error('Calendar unavailable');
+      const j=await r.json();
+      const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+      const items=(j.events||[]).filter(x=>x.type==='PTA event'&&x.date>=today).sort((a,b)=>a.date.localeCompare(b.date));
+      if(!items.length){el.innerHTML='<p>No upcoming PTA event is listed.</p><a href="/events">View school calendar</a>';list.innerHTML='<p>No upcoming PTA events listed.</p>';return;}
+      const e=items[0];
+      const valent=/valentine/i.test(e.title);
+      el.innerHTML='<div class="board-event-date">'+esc(new Intl.DateTimeFormat('en-US',{month:'short',timeZone:'UTC'}).format(new Date(e.date+'T12:00:00Z')))+'<strong>'+esc(String(Number(e.date.slice(8))))+'</strong></div><div class="board-event-content"><h2>'+esc(e.title)+'</h2><p>'+esc(dateText(e.date))+' · '+esc(e.time||'Time to be confirmed')+'</p><div class="board-inline-actions">'+(valent?'<button class="board-primary" data-open-fundraising type="button">Open fundraising tracker</button>':'<button class="board-primary" data-open-events type="button">View upcoming events</button>')+'<a href="/events">Calendar ↗</a></div></div>';
+      el.querySelector('[data-open-fundraising]')?.addEventListener('click',()=>changePanel('valentine'));
+      el.querySelector('[data-open-events]')?.addEventListener('click',()=>changePanel('events'));
+      list.innerHTML=items.map(e=>'<article class="board-event-row"><div><h3>'+esc(e.title)+'</h3><p>'+esc(dateText(e.date))+' · '+esc(e.time||'Time to be confirmed')+'</p>'+(e.location?'<p>'+esc(e.location)+'</p>':'')+'</div>'+(/valentine/i.test(e.title)?'<button type="button" class="board-secondary" data-event-fundraising>Fundraising tracker</button>':'')+'</article>').join('');
+      list.querySelectorAll('[data-event-fundraising]').forEach(x=>x.onclick=()=>changePanel('valentine'));
+    }catch{el.innerHTML='<p>Calendar unavailable. <a href="/events">Open event calendar.</a></p>';list.innerHTML='<p>Calendar unavailable. Try again later.</p>';}
   }
 
   function valentineTracker(session){
@@ -122,18 +125,22 @@
     const dateLabel=v=>day(v)||'—';
     const options=(arr,value)=>arr.map(([k,t])=>'<option value="'+esc(k)+'" '+(value===k?'selected':'')+'>'+esc(t)+'</option>').join('');
     let rows=[],filter='',category='',search='';
-    el.innerHTML='<div class="admin-section-title"><h2>Valentine’s Day master tracker</h2><p>February 12, 2027 · 5 PM · Board only</p></div><div class="admin-callout"><strong>Outreach paused.</strong> Collect existing donations and resolve conditions before soliciting more. Preferred certificate receipt: January 29. Estimated attendance: 300. Proposed fundraising goal: $10,000. Values below are in-kind estimates, not cash proceeds.</div><div id="valStats" class="admin-kpis" style="margin:16px 0"></div><div class="admin-card"><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end"><label style="flex:1;min-width:160px">Search<input id="valSearch" type="search" placeholder="Donor, request, notes"></label><label>Status<select id="valStatus"><option value="">All statuses</option>'+options(Object.entries(states),'')+'</select></label><label>Category<select id="valCategory"><option value="">All categories</option>'+options(categories.map(c=>[c,c]),'')+'</select></label><button type="button" class="btn primary" id="valAdd">Add record</button><button type="button" class="btn secondary" id="valReload">Refresh</button></div><p id="valMessage" role="status" aria-live="polite"></p><div id="valEditor"></div><div id="valRows"></div></div>';
+    el.innerHTML='<div class="board-page-title"><div><h2>Valentine’s fundraising</h2><p>Family dance &amp; silent auction · February 12, 2027, 5 PM</p></div><button class="board-primary" id="valAdd" type="button">+ Add record</button></div><div class="board-notice"><strong>Outreach paused</strong><span>Collect existing donations and resolve conditions. Preferred certificate receipt: January 29.</span></div><div id="valStats" class="admin-kpis"></div><details class="board-fold"><summary>Planning details</summary><p>Estimated attendance: 300. Proposed fundraising goal: $10,000. Auction values shown are estimated in-kind value, not cash proceeds.</p></details><div class="board-filter-bar"><label class="board-search">Search records<input id="valSearch" type="search" placeholder="Donor, item or notes"></label><label>Status<select id="valStatus"><option value="">All statuses</option>'+options(Object.entries(states),'')+'</select></label><label>Category<select id="valCategory"><option value="">All categories</option>'+options(categories.map(c=>[c,c]),'')+'</select></label><button type="button" class="board-secondary" id="valReload">Refresh</button></div><p id="valMessage" role="status" aria-live="polite"></p><div id="valEditor"></div><div id="valRows"></div>';
     const list=el.querySelector('#valRows'),msg=el.querySelector('#valMessage'),editor=el.querySelector('#valEditor');
     const api=async(method='GET',body)=>{const r=await fetch('/api/admin',{method,cache:'no-store',headers:{'x-pta-tracker':'valentine','x-admin-session':session,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Tracker unavailable');return j;};
     function draw(){
       const received=rows.filter(r=>r.category==='Auction'&&['received','fulfilled'].includes(r.status));
       const accepted=rows.filter(r=>r.category==='Auction'&&r.status==='accepted');
       const sum=rs=>rs.reduce((a,r)=>a+Number(r.value||0),0);
-      el.querySelector('#valStats').innerHTML=[[rows.length,'Total records'],[money(sum(received)),'Received auction value'],[money(sum(accepted)),'Accepted auction value pending receipt'],[rows.filter(r=>['submitted','conditional','quote','offered'].includes(r.status)).length,'Awaiting decisions / terms']].map(([v,l])=>'<div class="admin-kpi"><div class="num">'+esc(v)+'</div><div class="label">'+esc(l)+'</div></div>').join('');
+      const waiting=rows.filter(r=>['submitted','conditional','quote','offered','verify'].includes(r.status)).length;
+      const stats=[[money(sum(received)),'Received auction value'],[money(sum(accepted)),'Accepted, awaiting receipt'],[waiting,'Awaiting decisions / verification'],[rows.length,'Total records']];
+      el.querySelector('#valStats').innerHTML=stats.map(([v,l])=>kpi(v,l)).join('');
+      const home=document.getElementById('overviewFundraisingStats');
+      if(home)home.innerHTML=stats.slice(0,3).map(([v,l])=>kpi(v,l)).join('');
       const matches=rows.filter(r=>(!filter||r.status===filter)&&(!category||r.category===category)&&[r.donor,r.request,r.notes,r.contact].join(' ').toLowerCase().includes(search));
       const priority={received:0,accepted:1,offered:2,conditional:3,quote:4,submitted:5,verify:6,hold:7,declined:8,fulfilled:9};
       matches.sort((a,b)=>(priority[a.status]??10)-(priority[b.status]??10)||a.donor.localeCompare(b.donor));
-      list.innerHTML='<p>'+matches.length+' matching records</p>'+ (matches.length?matches.map(r=>'<article class="admin-entry"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><strong>'+esc(r.donor)+'</strong><div class="admin-entry-meta">'+esc(r.category)+' · '+esc(r.request)+'</div></div><span class="admin-status-pill '+(['received','accepted','fulfilled'].includes(r.status)?'good':['hold','verify','declined'].includes(r.status)?'':'warn')+'">'+esc(states[r.status]||r.status)+'</span></div><p><strong>'+ (r.value===null?'Value not verified':money(r.value))+'</strong> · Requested '+esc(dateLabel(r.requested_on))+'</p><p>'+esc(r.notes||'')+'</p><details><summary>Record details</summary><p>Contact: '+esc(r.contact||'—')+'</p><p>Follow-up: '+esc(dateLabel(r.follow_up))+' · Expiry: '+esc(dateLabel(r.expiry))+'</p><p>Certificate / reference: '+esc(r.certificate||'—')+'</p><p>Recognition / restrictions: '+esc(r.recognition||'—')+'</p><p>Source: '+esc(r.source||'—')+' · Updated by '+esc(r.updated_by||'—')+' on '+esc(dateLabel(r.updated_at))+'</p></details><button class="btn secondary" type="button" data-val-edit="'+esc(r.id)+'" style="margin-top:8px">Edit record</button></article>').join(''):'<p>No matching records.</p>');
+      list.innerHTML='<div class="board-list-caption">'+matches.length+' matching record'+(matches.length===1?'':'s')+'</div>'+ (matches.length?matches.map(r=>'<article class="board-donor"><div class="board-donor-main"><div><h3>'+esc(r.donor)+'</h3><p>'+esc(r.category)+' · '+esc(r.request)+'</p></div><div class="board-donor-right"><strong>'+ (r.value==null?'Value unknown':money(r.value))+'</strong><span class="admin-status-pill '+(['received','accepted','fulfilled'].includes(r.status)?'good':['hold','verify','declined'].includes(r.status)?'':'warn')+'">'+esc(states[r.status]||r.status)+'</span></div></div><details class="board-fold board-donor-details"><summary>Record details</summary><p>Requested: '+esc(dateLabel(r.requested_on))+'</p><p>'+esc(r.notes||'No notes')+'</p><p>Contact: '+esc(r.contact||'—')+'</p><p>Follow-up: '+esc(dateLabel(r.follow_up))+' · Expiry: '+esc(dateLabel(r.expiry))+'</p><p>Certificate / reference: '+esc(r.certificate||'—')+'</p><p>Recognition / restrictions: '+esc(r.recognition||'—')+'</p><p>Source: '+esc(r.source||'—')+' · Updated by '+esc(r.updated_by||'—')+' on '+esc(dateLabel(r.updated_at))+'</p></details><button class="board-text-button" type="button" data-val-edit="'+esc(r.id)+'">Edit record</button></article>').join(''):'<div class="admin-empty">No matching records.</div>');
       list.querySelectorAll('[data-val-edit]').forEach(b=>b.addEventListener('click',()=>edit(rows.find(r=>String(r.id)===b.dataset.valEdit))));
     }
     function edit(r={}){
@@ -143,7 +150,7 @@
       editor.querySelector('form').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('[type=submit]');button.disabled=true;try{const b=Object.fromEntries(new FormData(form));if(r.id){b.id=r.id;b.updated_at=r.updated_at;}await api(r.id?'PATCH':'POST',b);editor.innerHTML='';await refresh();msg.textContent='Record saved.';}catch(err){editor.querySelector('#valFormError').textContent=err.message;button.disabled=false;}};
       editor.scrollIntoView({block:'start',behavior:'smooth'});
     }
-    async function refresh(){msg.textContent='Loading private tracker…';try{rows=(await api()).records||[];draw();msg.textContent='';}catch(err){msg.textContent=err.message;}}
+    async function refresh(){msg.textContent='Loading private tracker…';try{rows=(await api()).records||[];draw();msg.textContent='';}catch(err){msg.textContent=err.message;const home=document.getElementById('overviewFundraisingStats');if(home&&!rows.length)home.innerHTML='<p>Fundraising figures unavailable. Open the tracker to retry.</p>';}}
     el.querySelector('#valSearch').oninput=e=>{search=e.target.value.trim().toLowerCase();draw();};
     el.querySelector('#valStatus').onchange=e=>{filter=e.target.value;draw();};
     el.querySelector('#valCategory').onchange=e=>{category=e.target.value;draw();};
@@ -154,59 +161,78 @@
 
   function render(data,session){
     const member=data.member||{};
-    const role=roleData[member.role]||roleData['Vice President'];
-    main.innerHTML=`<section class="admin-shell"><div class="container admin-dashboard" id="adminRoot">
-      <header class="admin-suite-head"><div><span class="mini-label">VOIGT PTA BOARD SUITE</span><h1>Welcome, ${esc(member.firstName||'Board Member')}.</h1><p>${esc(member.role||'PTA Board')} · Your role-specific workspace + shared board command center.</p></div><div class="admin-suite-actions"><a class="btn secondary" href="${DRIVE_SHEET}" target="_blank" rel="noopener">Open PTA Drive hub ↗</a><button class="btn secondary" id="adminLogout" type="button">Sign out</button></div></header>
-      <nav class="admin-suite-tabs"><button class="active" data-panel="overview">Overview</button><button data-panel="role">My Role</button><button data-panel="submissions">Forms & Applications</button><button data-panel="events">Events</button><button data-panel="valentine">Valentine’s Tracker</button><button data-panel="finance">Finance</button><button data-panel="communications">Communications</button><button data-panel="resources">Drive Hub</button></nav><section class="admin-panel active" id="panel-overview"><article class="admin-card" id="nextPtaEvent"><h2>Next PTA event</h2><p>Loading scheduled event…</p></article><details><summary>Operations and year-round priorities</summary>      <div class="admin-section-title"><h2>PTA operations overview</h2><p>School-year programs, family engagement, applications, partnerships and financial stewardship.</p></div>
-      <div class="admin-kpis">
-        <div class="admin-kpi"><div class="num">${(data.volunteers||[]).length}</div><div class="label">Volunteer applications in dashboard</div></div>
-        <div class="admin-kpi"><div class="num">${(data.vendors||[]).length}</div><div class="label">Business inquiries in dashboard</div></div>
-        <div class="admin-kpi"><div class="num">${(data.newsletter||[]).length}</div><div class="label">Newsletter signups in dashboard</div></div>
-        <div class="admin-kpi"><div class="num">2026–27</div><div class="label">Current school year</div></div>
+    const title=roleLabel(member);
+    const role=roleData[title]||roleData['Vice President'];
+    document.body.classList.add('board-workspace');
+    const nav=sections.map(([id,label])=>'<button type="button" data-panel="'+id+'" class="'+(id==='overview'?'active':'')+'" '+(id==='overview'?'aria-current="page"':'')+'>'+esc(label)+'</button>').join('');
+    main.innerHTML=`<section class="admin-shell"><div class="board-container" id="adminRoot">
+      <header class="board-topbar">
+        <a href="/" class="board-logo"><img src="/BA22D659-89F3-41DA-AEE3-B2FB636CAEDC.jpeg" alt="Xenia Voigt PTA"></a>
+        <div class="board-topbar-links"><a href="/" class="board-public">Public website ↗</a><button id="adminLogout" class="board-secondary" type="button">Sign out</button></div>
+      </header>
+      <div class="board-layout">
+        <aside class="board-sidebar"><div class="board-profile"><span class="board-avatar">${esc((member.firstName||'B').slice(0,1))}</span><div><strong>${esc(member.firstName||'Board member')}</strong><small>${esc(title)}</small></div></div><nav class="board-navigation" aria-label="Board sections">${nav}</nav></aside>
+        <div class="board-content">
+          <label class="board-mobile-nav">Workspace section<select id="boardMobileNav">${sections.map(([id,label])=>'<option value="'+id+'">'+esc(label)+'</option>').join('')}</select></label>
+          <section class="admin-panel active" id="panel-overview">
+            <div class="board-page-title"><div><h1>Welcome, ${esc(member.firstName||'Board member')}</h1><p>${esc(title)} · 2026–27</p></div></div>
+            <section class="board-section"><div class="board-section-header"><h2>Next PTA event</h2></div><article class="board-next-event" id="nextPtaEvent"><p>Loading upcoming event…</p></article></section>
+            <section class="board-section"><div class="board-section-header"><h2>Valentine’s fundraising</h2><button class="board-text-button" data-panel-link="valentine" type="button">View tracker →</button></div><div class="board-kpi-note">In-kind auction value, not cash proceeds</div><div class="admin-kpis board-home-kpis" id="overviewFundraisingStats"><p>Loading fundraiser totals…</p></div></section>
+            <section class="board-section"><div class="board-section-header"><h2>Quick access</h2></div><div class="board-quick-grid">
+              <button type="button" data-panel-link="submissions"><strong>Applications</strong><small>Volunteer and vendor interest</small><span aria-hidden="true">→</span></button>
+              <button type="button" data-panel-link="finance"><strong>Finance</strong><small>Budget and donation banking</small><span aria-hidden="true">→</span></button>
+              <button type="button" data-panel-link="resources"><strong>Board resources</strong><small>Documents and role responsibilities</small><span aria-hidden="true">→</span></button>
+            </div></section>
+          </section>
+          <section class="admin-panel" id="panel-valentine"><div id="valentineTracker"></div></section>
+          <section class="admin-panel" id="panel-events"><div class="board-page-title"><div><h2>Upcoming PTA events</h2><p>Published PTA calendar</p></div><a class="board-secondary" href="/events">School calendar ↗</a></div><div id="upcomingEvents" class="board-paper"><p>Loading calendar…</p></div></section>
+          <section class="admin-panel" id="panel-submissions"><div class="board-page-title"><div><h2>Applications</h2><p>Current applications and future event interest</p></div></div><div class="board-paper"><div class="admin-subnav"><button type="button" class="active" data-kind="volunteers">Volunteers</button><button type="button" data-kind="vendors">Vendor interest</button><button type="button" data-kind="newsletter">Newsletter</button></div><div id="submissionList"></div></div></section>
+          <section class="admin-panel" id="panel-finance"><div class="board-page-title"><div><h2>Finance</h2><p>Budget and payment setup</p></div></div><div class="board-paper"><h3>PTA budget &amp; actuals</h3><p>Use the treasurer’s verified records for current balances.</p><a class="board-primary" href="${DRIVE.budget}" target="_blank" rel="noopener">Open budget ↗</a></div><details class="board-paper board-fold" id="bankSetupDetails"><summary>Donation banking setup</summary><div id="bankSetupMount"><p>Open to load setup status.</p></div></details></section>
+          <section class="admin-panel" id="panel-resources"><div class="board-page-title"><div><h2>Board resources</h2><p>Role responsibilities and PTA documents</p></div></div>
+            <div class="board-paper board-resource-block"><h3>My role · ${esc(title)}</h3><ul class="board-task-list">${role.tasks.map(t=>'<li>'+esc(t)+'</li>').join('')}</ul></div>
+            <div class="board-paper board-resource-block"><h3>PTA documents</h3><div class="board-resource-list">${[['PTA master workbook',DRIVE_SHEET,'School-year operations'],['Communications plan',DRIVE.comms,'Newsletters and family engagement'],['Membership records',DRIVE.members,'Membership'],['Events calendar',DRIVE.events,'Planning dates'],['Sponsor list',DRIVE.sponsors,'Partner and donor contacts'],['Important dates',DRIVE.dates,'Board deadlines'],['Inventory',DRIVE.inventory,'PTA supplies and assets'],['Contacts',DRIVE.contacts,'Board and community contacts']].map(([t,u,d])=>resourceLink(t,u,d)).join('')}</div></div>
+            <details class="board-paper board-fold" id="archiveDetails"><summary>Past event records &amp; archives</summary><p>Historical reference only. These records are not current sponsorships or active applications.</p><div class="board-resource-list">${[['Completed Fall Festival archive',DRIVE.command,'October 2026 event records'],['Festival plan',DRIVE.plan,'Historical event plan'],['Volunteer plan',DRIVE.volunteers,'Historical staffing'],['Trunk host rules',DRIVE.trunkRules,'Historical event rules'],['Historical donor requests',DRIVE.historicalDonors,'Prior outreach'],['Fall Festival sponsorship records','https://docs.google.com/spreadsheets/d/1Uy_sdelXl_bGrhT38p-b_DjEJ2EQ1TDNMVfqHxDs3kw/edit','Historical sponsorship tracker'],['Fun Run recap','/fun-run','December 4 event recap']].map(([t,u,d])=>resourceLink(t,u,d)).join('')}</div><div class="admin-subnav board-archive-nav"><button type="button" data-archive-kind="volunteers">Past volunteers</button><button type="button" data-archive-kind="vendors">Past vendors</button><button type="button" data-archive-kind="trunkHosts">Trunk host records</button></div><div id="archiveList"></div></details>
+          </section>
+        </div>
       </div>
-      <div class="admin-section-title"><h2>Year-round priorities</h2><p>These workstreams are ongoing; completion and budget figures require verified board records.</p></div>
-      <div class="admin-grid-3">
-        <article class="admin-card"><h3>Family engagement</h3><p>Membership, communications, school-community programs and accessibility.</p><a href="/join">Membership page ↗</a></article>
-        <article class="admin-card"><h3>Volunteer coordination</h3><p>Review new applications and coordinate school-year opportunities.</p><a href="/volunteer">Volunteer opportunities ↗</a></article>
-        <article class="admin-card"><h3>Partners and funding</h3><p>Track sponsors, donors, community partners and future business interest.</p><a href="/our-community">Community recognition ↗</a></article>
-      </div>
-      <div class="admin-callout"><strong>Historical archive:</strong> The October Fall Festival and December 4 Fun Run have concluded. Their submissions remain accessible in the application records, but they are not active programs.</div>
-</details></section>
-      <section class="admin-panel" id="panel-role"><div class="admin-grid-2"><article class="admin-card accent"><span class="mini-label">YOUR WORKSPACE</span><h2>${esc(role.headline)}</h2><p>${esc(role.intro)}</p></article><article class="admin-card"><h2>What success looks like now</h2><div class="admin-role-list">${role.tasks.map(t=>`<div class="admin-role-item"><span class="dot"></span><div>${esc(t)}</div></div>`).join('')}</div></article></div><div class="admin-section-title"><h2>Role resources</h2><p>Linked directly to the PTA files in Google Drive.</p></div><div class="admin-grid-3">${role.links.map(([t,u,d])=>resourceLink(t,u,d)).join('')}</div></section>
-      <section class="admin-panel" id="panel-submissions"><div class="admin-section-title"><h2>Forms & applications</h2><p>Clean, readable submissions — no raw code.</p></div><div class="admin-table-card"><div class="admin-subnav"><button class="active" data-kind="volunteers">Volunteers</button><button data-kind="vendors">Vendors</button><button data-kind="trunkHosts">Archived trunk hosts</button><button data-kind="newsletter">Newsletter</button></div><div id="submissionList"></div></div></section>
-      <section class="admin-panel" id="panel-events"><div class="admin-grid-2"><article class="admin-card"><span class="mini-label">SCHOOL YEAR</span><h2>PTA programs and events</h2><p>Use the official school calendar for verified dates and the PTA master workbook for event planning and decisions.</p><a class="btn secondary" href="/events">View public calendar ↗</a></article><article class="admin-card"><h2>Past event archive</h2><p>The October Fall Festival and December 4 Fun Run are complete. Retain its records for reporting and future planning without treating old action items as open.</p><a class="btn secondary" href="${DRIVE.command}" target="_blank" rel="noopener">2026 festival archive ↗</a></article></div><details><summary>Fall Festival planning archive</summary><div class="admin-grid-3">${[['Command Center',DRIVE.command],['Master tracker',DRIVE.tracker],['Master plan',DRIVE.plan],['Volunteer plan',DRIVE.volunteers],['Trunk-or-Treat rules',DRIVE.trunkRules]].map(([t,u])=>resourceLink(t,u,'Historical event record')).join('')}</div></details><p><a href="/fun-run">December 4 Fun Run recap</a></p><div class="admin-grid-3" style="margin-top:14px">${resourceLink('School-year calendar',DRIVE.events,'PTA planning dates')}${resourceLink('PTA master workbook',DRIVE_SHEET,'Year-round operations and planning')}</div></section>
-      <section class="admin-panel" id="panel-valentine"><div id="valentineTracker"></div></section>
-      <section class="admin-panel" id="panel-finance"><div class="admin-section-title"><h2>Financial records</h2><p>Historical workbook snapshot; verify against the latest treasurer records before making decisions.</p></div><div class="admin-callout"><strong>Current balances and actuals:</strong> Awaiting verified treasurer records. <a href="${DRIVE.budget}" target="_blank" rel="noopener">Open budget records</a>.</div><details style="margin-top:16px"><summary>Historical workbook figures — not current balances</summary><div class="admin-finance-grid"><div class="admin-finance-card"><strong>${finance.annualBudget}</strong><span>School-year budget</span></div><div class="admin-finance-card"><strong>${finance.bankBalance}</strong><span>Historical bank balance — September 14, 2026</span></div><div class="admin-finance-card"><strong>${finance.income}</strong><span>Historical income figure</span></div><div class="admin-finance-card"><strong>${finance.netIncome}</strong><span>Historical net income figure</span></div><div class="admin-finance-card"><strong>${finance.festivalBudget}</strong><span>Historical Fall Festival allocation</span></div><div class="admin-finance-card"><strong>${finance.festivalActual}</strong><span>Historical Fall Festival PTA cash spent (reconcile)</span></div></div></details><div class="admin-callout" style="margin-top:14px"><strong>Event closeout:</strong> Confirm Fall Festival and Fun Run actuals, outstanding obligations and final proceeds with the treasurer.</div><div class="admin-grid-3" style="margin-top:14px">${resourceLink('Budget',DRIVE.budget,'Budget, actuals and notes')}${resourceLink('Sponsor list',DRIVE.sponsors,'Sponsor activity and leads')}${resourceLink('Historical donor requests',DRIVE.historicalDonors,'Previous donor reference')}</div></section>
-      <section class="admin-panel" id="panel-communications"><div class="admin-grid-2"><article class="admin-card yellow"><span class="mini-label">COMMUNICATIONS PLAN</span><h2>Keep families informed before they have to ask.</h2><p>Review current communications in the Drive plan; prepare December updates and archive completed event promotions.</p></article><article class="admin-card"><h2>Communication workflow</h2><div class="admin-role-list"><div class="admin-role-item"><span class="dot"></span><div>Confirm event date / details from the calendar</div></div><div class="admin-role-item"><span class="dot"></span><div>Prepare message and flyer link</div></div><div class="admin-role-item"><span class="dot"></span><div>Track ClassDojo, printed flyers, class distribution, yard signs and Facebook</div></div><div class="admin-role-item"><span class="dot"></span><div>Archive final copy and decisions for the board</div></div></div></article></div><div class="admin-grid-3" style="margin-top:14px">${resourceLink('Communications plan',DRIVE.comms,'Newsletter and distribution checklist')}${resourceLink('Events calendar',DRIVE.events,'Dates for communications planning')}${resourceLink('Contacts',DRIVE.contacts,'PTA/community contacts')}</div></section>
-      <section class="admin-panel" id="panel-resources"><div class="admin-section-title"><h2>PTA documents and archives</h2><p>Year-round governance resources first; completed event records preserved separately.</p></div><div class="admin-grid-3">${resourceLink('PTA 2026–2027 workbook',DRIVE_SHEET,'School-year operations')}${resourceLink('Budget',DRIVE.budget,'Budget and financial records')}${resourceLink('Membership records',DRIVE.members,'PTA membership')}${resourceLink('Events calendar',DRIVE.events,'Upcoming planning dates')}${resourceLink('Communications plan',DRIVE.comms,'Newsletters and family engagement')}${resourceLink('Sponsor list',DRIVE.sponsors,'Partners, sponsors and donors')}${resourceLink('Important dates',DRIVE.dates,'Board and school deadlines')}${resourceLink('Inventory',DRIVE.inventory,'PTA assets')}${resourceLink('Contacts',DRIVE.contacts,'Board and community contacts')}</div><details style="margin-top:24px"><summary><strong>Completed 2026 Fall Festival archive</strong></summary><div class="admin-grid-3">${resourceLink('Festival command center',DRIVE.command,'Historical status')}${resourceLink('Festival master tracker',DRIVE.tracker,'Historical event records')}${resourceLink('Trunk host records',DRIVE.trunkSheet,'Closed registrations')}${resourceLink('Volunteer plan',DRIVE.volunteers,'Completed event staffing')}</div></details></section>
     </div></section>`;
 
     const root=document.getElementById('adminRoot');
+    const select=document.getElementById('boardMobileNav');
+    function switchPanel(id){
+      if(!sections.some(([key])=>key===id))return;
+      root.querySelectorAll('[data-panel]').forEach(x=>{const active=x.dataset.panel===id;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});
+      root.querySelectorAll('.admin-panel').forEach(x=>x.classList.toggle('active',x.id==='panel-'+id));
+      select.value=id;
+      if(id!=='overview')window.scrollTo({top:0,behavior:'instant'});
+    }
+    root.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>switchPanel(b.dataset.panel));
+    root.querySelectorAll('[data-panel-link]').forEach(b=>b.onclick=()=>switchPanel(b.dataset.panelLink));
+    select.onchange=()=>switchPanel(select.value);
     valentineTracker(session);
-    root.querySelectorAll('[data-panel]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-panel]').forEach(x=>x.classList.remove('active'));b.classList.add('active');root.querySelectorAll('.admin-panel').forEach(x=>x.classList.remove('active'));document.getElementById('panel-'+b.dataset.panel)?.classList.add('active');}));
-
-    const list=document.getElementById('submissionList');
-    async function update(kind,id,status){const r=await fetch('/api/admin',{method:'PATCH',headers:{'Content-Type':'application/json','x-admin-session':session},body:JSON.stringify({kind,id,status})});if(!r.ok){const j=await r.json().catch(()=>({}));alert(j.error||'Could not update');}}
-    function renderSubmissions(kind){
-      const arr=data[kind]||[];
+    const list=document.getElementById('submissionList'), archiveList=document.getElementById('archiveList');
+    const archived={volunteers:(data.volunteers||[]).filter(isOldVolunteer),vendors:(data.vendors||[]).filter(isOldVendor),trunkHosts:data.trunkHosts||[]};
+    const current={volunteers:(data.volunteers||[]).filter(x=>!isOldVolunteer(x)),vendors:(data.vendors||[]).filter(x=>!isOldVendor(x)),newsletter:data.newsletter||[]};
+    async function update(kind,id,status){const r=await fetch('/api/admin',{method:'PATCH',headers:{'Content-Type':'application/json','x-admin-session':session},body:JSON.stringify({kind,id,status})});if(!r.ok){const j=await r.json().catch(()=>({}));throw Error(j.error||'Could not update');}}
+    function renderSubmissions(kind,arch=false){
+      const target=arch?archiveList:list;
+      const arr=(arch?archived:current)[kind]||[];
       if(kind==='newsletter'){
-        list.innerHTML=arr.length?arr.map(x=>`<div class="admin-entry"><div class="admin-entry-head"><div><div class="admin-entry-name">${esc(x.email)}</div><div class="admin-entry-meta">Signed up ${new Date(x.created_at).toLocaleString()}</div></div><div>${esc(x.source||'Website')}</div><span class="admin-status-pill good">Subscriber</span></div></div>`).join(''):'<div class="admin-empty">No newsletter subscribers yet.</div>';
-        return;
+        target.innerHTML=arr.length?arr.map(x=>'<article class="board-application"><strong>'+esc(x.email)+'</strong><p>Subscribed '+esc(new Date(x.created_at).toLocaleDateString())+'</p></article>').join(''):'<div class="admin-empty">No newsletter subscribers.</div>';return;
       }
-      list.innerHTML=arr.length?arr.map(x=>{
+      target.innerHTML=arr.length?arr.map(x=>{
         const name=kind==='vendors'?x.business_name:kind==='trunkHosts'?x.host_name:[x.first_name,x.last_name].filter(Boolean).join(' ');
         const sub=kind==='vendors'?x.contact_name:kind==='trunkHosts'?[x.host_type,x.grade_org].filter(Boolean).join(' · '):x.event||'General availability';
-        const vendorStatus=kind==='vendors'?(x.status==='confirmed'?'confirmed':x.status==='declined'||x.status==='closed'?'declined':'pending'):x.status;
-        const statusClass=vendorStatus==='confirmed'||x.status==='approved'?'good':vendorStatus==='pending'||x.status==='reviewing'||x.status==='contacted'?'warn':vendorStatus==='declined'||x.status==='closed'?'':'hot';
-        return `<article class="admin-entry" id="entry-${kind}-${x.id}"><div class="admin-entry-head"><div><div class="admin-entry-name">${esc(name||'Submission')}</div><div class="admin-entry-meta">${esc(x.email||'')}${x.phone?' · '+esc(x.phone):''}</div></div><div class="admin-entry-meta">${esc(sub||'')}</div>${kind==='vendors'?`<span class="admin-status-pill ${statusClass}">${esc(humanKey(vendorStatus))}</span>${vendorStatus==='pending'?`<button class="btn primary" data-confirm-vendor="${x.id}" type="button">Verify &amp; Confirm Vendor</button><button data-decline-vendor="${x.id}" type="button">Decline</button>`:''}`:`<select data-status-id="${x.id}"><option value="new" ${x.status==='new'?'selected':''}>New</option><option value="reviewing" ${x.status==='reviewing'?'selected':''}>Reviewing</option><option value="approved" ${x.status==='approved'?'selected':''}>Approved</option><option value="contacted" ${x.status==='contacted'?'selected':''}>Contacted</option><option value="closed" ${x.status==='closed'?'selected':''}>Closed</option></select>`}<button data-view-id="${x.id}">View details</button></div><div class="admin-entry-details"><div class="admin-field-grid"><div class="admin-field"><span class="field-label">Submitted</span><span class="field-value">${new Date(x.created_at).toLocaleString()}</span></div><div class="admin-field"><span class="field-label">Status</span><span class="field-value"><span class="admin-status-pill ${statusClass}">${esc(humanKey(vendorStatus))}</span></span></div>${x.confirmed_at?`<div class="admin-field"><span class="field-label">Confirmed</span><span class="field-value">${new Date(x.confirmed_at).toLocaleString()}</span></div>`:''}${payloadFields(x.payload)}</div></div></article>`;
-      }).join(''):'<div class="admin-empty">No submissions yet.</div>';
-      list.querySelectorAll('[data-status-id]').forEach(sel=>sel.addEventListener('change',()=>{const id=Number(sel.dataset.statusId);const item=arr.find(v=>v.id===id);if(item)item.status=sel.value;update(kind,id,sel.value);}));
-      list.querySelectorAll('[data-confirm-vendor]').forEach(btn=>btn.addEventListener('click',async()=>{const id=Number(btn.dataset.confirmVendor);const item=arr.find(v=>v.id===id);if(!item)return;if(!confirm(`Verify and confirm ${item.business_name}? This will immediately email the vendor from info@xeniavoigtpta.org.`))return;btn.disabled=true;btn.textContent='Confirming…';const r=await fetch('/api/admin',{method:'PATCH',headers:{'Content-Type':'application/json','x-admin-session':session},body:JSON.stringify({kind:'vendors',id,status:'confirmed'})});const j=await r.json().catch(()=>({}));if(!r.ok){alert(j.error||'Could not confirm vendor');btn.disabled=false;btn.textContent='Verify & Confirm Vendor';return;}item.status='confirmed';await load(session);}));
-      list.querySelectorAll('[data-decline-vendor]').forEach(btn=>btn.addEventListener('click',async()=>{const id=Number(btn.dataset.declineVendor);const item=arr.find(v=>v.id===id);if(!item||!confirm(`Decline ${item.business_name}?`))return;await update('vendors',id,'declined');item.status='declined';renderSubmissions('vendors');}));
-      list.querySelectorAll('[data-view-id]').forEach(btn=>btn.addEventListener('click',()=>document.getElementById(`entry-${kind}-${btn.dataset.viewId}`)?.classList.toggle('open')));
+        const status=String(x.status||'new');
+        const options=kind==='vendors'?[['pending','Pending'],['reviewing','Reviewing'],['contacted','Contacted'],['approved','Approved interest'],['declined','Declined'],['closed','Closed']]:[['new','New'],['reviewing','Reviewing'],['approved','Approved'],['contacted','Contacted'],['closed','Closed']];
+        if(!options.some(([v])=>v===status))options.unshift([status,humanKey(status)]);
+        return `<article class="board-application"><div class="board-application-top"><div><h3>${esc(name||'Submission')}</h3><p>${esc(sub||'')}</p><p>${esc(x.email||'')}${x.phone?' · '+esc(x.phone):''}</p></div>${arch?'<span class="admin-status-pill">'+esc(humanKey(status))+'</span>':'<label class="board-status-select">Status<select aria-label="Update application status" data-status-id="'+esc(x.id)+'">'+options.map(([v,t])=>'<option value="'+esc(v)+'" '+(status===v?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select></label>'}</div><details class="board-fold"><summary>Submission details</summary><div class="admin-field-grid"><div class="admin-field"><span class="field-label">Submitted</span><span class="field-value">${esc(new Date(x.created_at).toLocaleString())}</span></div>${payloadFields(x.payload)}</div></details></article>`;
+      }).join(''):`<div class="admin-empty">No ${arch?'archived':'current'} records in this section.</div>`;
+      if(!arch)target.querySelectorAll('[data-status-id]').forEach(sel=>sel.onchange=async()=>{const item=arr.find(v=>String(v.id)===sel.dataset.statusId);if(!item)return;const old=item.status;sel.disabled=true;try{await update(kind,item.id,sel.value);item.status=sel.value;}catch(err){alert(err.message);sel.value=old;}finally{sel.disabled=false;}});
     }
     renderSubmissions('volunteers');
-    root.querySelectorAll('[data-kind]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-kind]').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderSubmissions(b.dataset.kind);}));
+    root.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{root.querySelectorAll('[data-kind]').forEach(x=>x.classList.toggle('active',x===b));renderSubmissions(b.dataset.kind);});
+    root.querySelectorAll('[data-archive-kind]').forEach(b=>b.onclick=()=>{root.querySelectorAll('[data-archive-kind]').forEach(x=>x.classList.toggle('active',x===b));renderSubmissions(b.dataset.archiveKind,true);});
     document.getElementById('adminLogout')?.addEventListener('click',async()=>{try{await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json','x-admin-session':session},body:JSON.stringify({action:'logout'})});}catch(_){}sessionStorage.removeItem(sessionName);loginScreen();});
   }
   const saved=sessionStorage.getItem(sessionName);if(saved)load(saved);else loginScreen();
