@@ -115,6 +115,27 @@ async function handleValentineTracker(req,res){
       const records=await sql`SELECT * FROM pta_valentine_tracker ORDER BY donor,category`;
       return send(res,200,{records});
     }
+    if(req.method==='PATCH'){
+      let lot;try{lot=jsonBody(req);}catch{return send(res,400,{error:'Invalid request.'});}
+      if(lot.action==='auction-lot'){
+        const id=Number(lot.id),number=Number(lot.auction_lot_number);
+        const department=cleanText(lot.auction_department,80),title=cleanText(lot.auction_title,200),terms=cleanText(lot.auction_terms,1000);
+        const departments=new Set(['Kids & Gaming','Creative Experiences','Family & Arts','Parent & Wellness','Exclusive Viking Experiences','Other']);
+        const amount=v=>v===''||v==null?null:Number(v);
+        const opening=amount(lot.auction_opening_bid),increment=amount(lot.auction_bid_increment);
+        const valid=v=>v===null||(Number.isFinite(v)&&v>0&&v<=9999999999.99&&Math.abs(v*100-Math.round(v*100))<0.001);
+        const ready=lot.auction_ready===true;
+        if(!Number.isSafeInteger(id)||id<=0||!lot.updated_at||!Number.isInteger(number)||number<1||number>9999||!departments.has(department)||!title||!valid(opening)||!valid(increment))return send(res,400,{error:'Check the lot number, department, title and bid amounts.'});
+        if(ready&&(!terms||opening===null||increment===null))return send(res,400,{error:'Verified terms, opening bid and bid increment are required before printing.'});
+        try{
+          const updated=await sql`UPDATE pta_valentine_tracker SET auction_lot_number=${number},auction_department=${department},auction_title=${title},auction_opening_bid=${opening},auction_bid_increment=${increment},auction_terms=${terms},auction_ready=${ready},updated_at=NOW(),updated_by=${member.username}
+            WHERE id=${id} AND category='Auction' AND status IN ('accepted','received') AND date_trunc('milliseconds',updated_at)=date_trunc('milliseconds',${lot.updated_at}::timestamptz)
+            AND (NOT ${ready} OR (status='received' AND value>0)) RETURNING id`;
+          if(!updated.length)return send(res,409,{error:'The donation changed, is not confirmed, or receipt/value is missing. Refresh and review the record.'});
+          return send(res,200,{ok:true,id:updated[0].id});
+        }catch(err){if(err.code==='23505')return send(res,409,{error:'That lot number is already assigned. Choose another number.'});throw err;}
+      }
+    }
     let b,requested,followUp,expiry,value;
     try{
       b=jsonBody(req);
@@ -132,7 +153,7 @@ async function handleValentineTracker(req,res){
     }else{
       const id=Number(b.id);
       if(!Number.isSafeInteger(id)||id<=0||!b.updated_at)return send(res,400,{error:'Invalid record; reload the tracker.'});
-      rows=await sql`UPDATE pta_valentine_tracker SET donor=${donor},category=${category},request=${request},status=${status},value=${value},contact=${contact},requested_on=${requested},follow_up=${followUp},expiry=${expiry},certificate=${certificate},recognition=${recognition},notes=${notes},source=${source},updated_by=${member.username},updated_at=NOW() WHERE id=${id} AND date_trunc('milliseconds',updated_at)=date_trunc('milliseconds',${b.updated_at}::timestamptz) RETURNING id`;
+      rows=await sql`UPDATE pta_valentine_tracker SET donor=${donor},category=${category},request=${request},status=${status},value=${value},contact=${contact},requested_on=${requested},follow_up=${followUp},expiry=${expiry},certificate=${certificate},recognition=${recognition},notes=${notes},source=${source},auction_ready=FALSE,updated_by=${member.username},updated_at=NOW() WHERE id=${id} AND date_trunc('milliseconds',updated_at)=date_trunc('milliseconds',${b.updated_at}::timestamptz) RETURNING id`;
       if(!rows.length)return send(res,409,{error:'Record changed or no longer exists. Refresh before editing.'});
     }
     return send(res,200,{ok:true,id:rows[0].id});
@@ -205,3 +226,4 @@ export default async function handler(req,res){
     return send(res,405,{error:'Method not allowed'});
   }catch(err){console.error(err);return send(res,500,{error:'PTA data service is not connected yet.'});}
 }
+
