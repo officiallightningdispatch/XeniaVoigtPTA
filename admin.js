@@ -130,6 +130,63 @@
     el.innerHTML='<div class="board-page-title"><div><h2>Valentine’s fundraising</h2><p>Family dance &amp; silent auction · February 12, 2027, 5 PM</p></div><button class="board-primary" id="valAdd" type="button">+ Add record</button></div><div class="board-notice"><strong>Outreach paused</strong><span>Collect existing donations and resolve conditions. Preferred certificate receipt: January 29.</span></div><div id="valStats" class="admin-kpis"></div><details class="board-fold"><summary>Planning details</summary><p>Estimated attendance: 300. Proposed fundraising goal: $10,000. Auction values shown are estimated in-kind value, not cash proceeds.</p></details><div class="board-filter-bar"><label class="board-search">Search records<input id="valSearch" type="search" placeholder="Donor, item or notes"></label><label>Status<select id="valStatus"><option value="">All active statuses</option>'+options(activeOptions,'')+'</select></label><label>Category<select id="valCategory"><option value="">All categories</option>'+options(categories.map(c=>[c,c]),'')+'</select></label><button type="button" class="board-secondary" id="valReload">Refresh</button></div><p id="valMessage" role="status" aria-live="polite"></p><div id="valEditor"></div><div id="valRows"></div>';
     const list=el.querySelector('#valRows'),msg=el.querySelector('#valMessage'),editor=el.querySelector('#valEditor'),archive=document.getElementById('valInactiveRecords');
     const api=async(method='GET',body)=>{const r=await fetch('/api/admin',{method,cache:'no-store',headers:{'x-pta-tracker':'valentine','x-admin-session':session,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Tracker unavailable');return j;};
+    // The auction catalog is a second view of this same private donor tracker.
+    const departments=['Kids & Gaming','Creative Experiences','Family & Arts','Parent & Wellness','Exclusive Viking Experiences','Other'];
+    const committed=r=>r.category==='Auction'&&['accepted','received'].includes(r.status);
+    const printable=r=>committed(r)&&r.status==='received'&&r.auction_ready===true&&Number(r.auction_lot_number)>0&&Number(r.value)>0&&Number(r.auction_opening_bid)>0&&Number(r.auction_bid_increment)>0&&String(r.auction_title||'').trim()&&String(r.auction_terms||'').trim()&&departments.includes(r.auction_department);
+    const lotNo=r=>r.auction_lot_number?'Lot '+String(r.auction_lot_number).padStart(3,'0'):'Unassigned';
+    const auctionHost=document.createElement('section');
+    auctionHost.id='auctionWorkspace';auctionHost.hidden=true;
+    const switcher=document.createElement('div');
+    switcher.className='auction-switcher';switcher.setAttribute('role','group');switcher.setAttribute('aria-label','Fundraising workspace');
+    switcher.innerHTML='<button type="button" data-auction-view="tracker" aria-pressed="true">Donation tracker</button><button type="button" data-auction-view="auction" aria-pressed="false">Silent auction</button>';
+    el.before(switcher);el.after(auctionHost);
+    switcher.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      const auction=b.dataset.auctionView==='auction';
+      el.hidden=auction;auctionHost.hidden=!auction;
+      switcher.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+      if(auction){drawAuction();refresh();}
+    });
+    let auctionEdit=null,auctionMessage='';
+    function drawAuction(){
+      const lots=rows.filter(committed).sort((a,b)=>(Number(a.auction_lot_number)||1e6)-(Number(b.auction_lot_number)||1e6)||a.donor.localeCompare(b.donor));
+      const ready=lots.filter(printable);
+      const received=lots.filter(r=>r.status==='received');
+      const awaiting=rows.filter(r=>r.category==='Auction'&&['submitted','conditional','quote','offered'].includes(r.status));
+      const known=lots.reduce((s,r)=>s+Number(r.value||0),0);
+      auctionHost.innerHTML='<div class="board-page-title"><div><h2>Silent auction</h2><p>February 12, 2027 · Private lot preparation</p></div><button type="button" class="board-secondary" id="auctionRefresh">Refresh</button></div>'+
+        '<div class="auction-summary"><div><strong>'+lots.length+'</strong><span>Confirmed</span></div><div><strong>'+received.length+'</strong><span>Received</span></div><div><strong>'+ready.length+'</strong><span>Print-ready</span></div><div><strong>'+money(known)+'</strong><span>Known retail value</span></div></div>'+
+        '<div class="auction-toolbar"><p>Proposed bids are editable. Receive the item and verify its terms before marking a lot ready.</p><button type="button" class="board-primary" id="auctionPrintAll" '+(!ready.length?'disabled':'')+'>Print ready bid sheets'+(ready.length?' ('+ready.length+')':'')+'</button></div>'+
+        '<p id="auctionMessage" role="status" aria-live="polite">'+esc(auctionMessage)+'</p><div class="auction-lots">'+(lots.length?lots.map(r=>'<article class="auction-lot"><div class="auction-lot-top"><div><span class="auction-lot-label">'+esc(lotNo(r))+(r.auction_department?' · '+esc(r.auction_department):'')+'</span><h3>'+esc(r.auction_title||r.request)+'</h3><p>'+esc(r.donor)+'</p></div><span class="admin-status-pill '+(printable(r)?'good':r.status==='received'?'':'warn')+'">'+(printable(r)?'Print-ready':r.status==='received'?'Received · review needed':'Awaiting receipt')+'</span></div><div class="auction-values"><div><span>Retail value</span><strong>'+(r.value==null?'TBD':money(r.value))+'</strong></div><div><span>Opening bid</span><strong>'+(r.auction_opening_bid==null?'TBD':money(r.auction_opening_bid))+'</strong></div><div><span>Bid increment</span><strong>'+(r.auction_bid_increment==null?'TBD':money(r.auction_bid_increment))+'</strong></div></div><details class="board-fold"><summary>Donation details &amp; terms</summary><p>'+esc(r.auction_terms||'Bidder-facing terms not verified yet.')+'</p><p>'+esc(r.notes||'No internal notes')+'</p><p>Expiry: '+esc(dateLabel(r.expiry))+' · Certificate: '+esc(r.certificate||'Not recorded')+'</p></details><div class="auction-actions"><button type="button" class="board-text-button" data-auction-edit="'+esc(r.id)+'">Edit lot</button><button type="button" class="board-text-button" data-auction-donor="'+esc(r.id)+'">Edit donation</button>'+(printable(r)?'<button type="button" class="board-text-button" data-auction-print="'+esc(r.id)+'">Print bid sheet</button>':'')+'</div><div data-auction-editor="'+esc(r.id)+'"></div></article>').join(''):'<div class="admin-empty">No confirmed auction donations yet.</div>')+'</div>'+
+        '<details class="board-fold auction-prospects"><summary>Pending auction prospects ('+awaiting.length+')</summary><p>These are not confirmed inventory and cannot print as lots.</p>'+awaiting.map(r=>'<div class="auction-prospect"><strong>'+esc(r.donor)+'</strong><span>'+esc(states[r.status]||r.status)+'</span><p>'+esc(r.request)+'</p><button class="board-text-button" type="button" data-auction-donor="'+esc(r.id)+'">View / edit donation</button></div>').join('')+'</details>';
+      auctionHost.querySelector('#auctionRefresh').onclick=async()=>{auctionEdit=null;auctionMessage='';await refresh();};
+      auctionHost.querySelector('#auctionPrintAll').onclick=()=>printLots(ready);
+      auctionHost.querySelectorAll('[data-auction-edit]').forEach(b=>b.onclick=()=>{auctionEdit=b.dataset.auctionEdit;drawAuction();});
+      auctionHost.querySelectorAll('[data-auction-donor]').forEach(b=>b.onclick=()=>{switcher.querySelector('[data-auction-view="tracker"]').click();edit(rows.find(r=>String(r.id)===b.dataset.auctionDonor));});
+      auctionHost.querySelectorAll('[data-auction-print]').forEach(b=>b.onclick=()=>printLots(ready.filter(r=>String(r.id)===b.dataset.auctionPrint)));
+      if(auctionEdit){const r=lots.find(r=>String(r.id)===auctionEdit);if(r)renderLotEditor(r);}
+    }
+    function renderLotEditor(r){
+      const host=auctionHost.querySelector('[data-auction-editor="'+String(r.id)+'"]');if(!host)return;
+      const next=Math.max(0,...rows.map(r=>Number(r.auction_lot_number)||0))+1;
+      host.innerHTML='<form class="auction-edit"><h4>Lot details</h4><div class="auction-edit-grid"><label>Lot number<input type="number" name="auction_lot_number" min="1" max="9999" required value="'+esc(r.auction_lot_number||next)+'"></label><label>Department<select name="auction_department" required><option value="">Select department</option>'+options(departments.map(d=>[d,d]),r.auction_department)+'</select></label><label class="auction-wide">Display title<input name="auction_title" maxlength="200" required value="'+esc(r.auction_title||r.request)+'"></label><label>Opening bid ($)<input name="auction_opening_bid" type="number" min="0.01" max="9999999999.99" step="0.01" value="'+esc(r.auction_opening_bid??'')+'"></label><label>Bid increment ($)<input name="auction_bid_increment" type="number" min="0.01" max="9999999999.99" step="0.01" value="'+esc(r.auction_bid_increment??'')+'"></label><label class="auction-wide">Verified bidder-facing terms (expiry, restrictions, redemption)<textarea name="auction_terms" rows="3" maxlength="1000" placeholder="Enter only verified information; do not include internal contacts or certificate codes.">'+esc(r.auction_terms||'')+'</textarea></label></div><label class="auction-ready"><input type="checkbox" name="auction_ready" '+(printable(r)?'checked':'')+' '+(r.status!=='received'||!(Number(r.value)>0)?'disabled':'')+'> I verified receipt, value and terms; this lot is ready to print.</label><div class="auction-actions"><button type="submit" class="board-primary">Save lot</button><button type="button" class="board-secondary" data-cancel-lot>Cancel</button></div><p role="alert" data-lot-error></p></form>';
+      host.querySelector('[data-cancel-lot]').onclick=()=>{auctionEdit=null;drawAuction();};
+      host.querySelector('form').onsubmit=async e=>{
+        e.preventDefault();const form=e.currentTarget;const button=form.querySelector('[type=submit]');button.disabled=true;
+        try{const b=Object.fromEntries(new FormData(form));b.action='auction-lot';b.id=r.id;b.updated_at=r.updated_at;b.auction_ready=form.elements.auction_ready.checked;await api('PATCH',b);auctionEdit=null;auctionMessage='Lot saved.';await refresh();}
+        catch(err){host.querySelector('[data-lot-error]').textContent=err.message;button.disabled=false;}
+      };
+      host.querySelector('input').focus({preventScroll:true});
+      host.scrollIntoView({block:'nearest',behavior:'smooth'});
+    }
+    function printLots(lots){
+      const eligible=lots.filter(printable);if(!eligible.length)return;
+      document.getElementById('auctionPrintSheets')?.remove();
+      const sheets=document.createElement('div');sheets.id='auctionPrintSheets';
+      sheets.innerHTML=eligible.map(r=>'<article class="auction-bid-sheet"><header><p>Xenia Voigt Elementary PTA · Valentine’s Family Dance</p><p>Silent Auction · February 12, 2027</p></header><div class="auction-print-number">'+esc(lotNo(r))+'</div><h1>'+esc(r.auction_title)+'</h1><p>Donated by '+esc(r.donor)+'</p><p><strong>Retail value: '+money(r.value)+'</strong> &nbsp; | &nbsp; Opening bid: '+money(r.auction_opening_bid)+' &nbsp; | &nbsp; Minimum increment: '+money(r.auction_bid_increment)+'</p><p class="auction-print-terms">'+esc(r.auction_terms)+'</p><p>Enter your assigned bidder number and bid amount. Each new bid must exceed the previous bid by at least '+money(r.auction_bid_increment)+'.</p><table><thead><tr><th>Bidder number</th><th>Bid amount ($)</th></tr></thead><tbody>'+Array.from({length:15},()=>'<tr><td>&nbsp;</td><td>&nbsp;</td></tr>').join('')+'</tbody></table><p>Highest valid bid at closing wins, subject to the event rules.</p></article>').join('');
+      document.body.append(sheets);window.print();
+    }
+    window.addEventListener('afterprint',()=>document.getElementById('auctionPrintSheets')?.remove());
     function draw(){
       const active=rows.filter(r=>activeStatuses.has(r.status));
       const inactive=rows.filter(r=>!activeStatuses.has(r.status));
@@ -148,7 +205,7 @@
       list.querySelectorAll('[data-val-edit]').forEach(b=>b.addEventListener('click',()=>edit(rows.find(r=>String(r.id)===b.dataset.valEdit))));
       if(archive){
         archive.innerHTML=inactive.length?inactive.map(r=>'<article class="board-donor"><div class="board-donor-main"><div><h3>'+esc(r.donor)+'</h3><p>'+esc(r.request)+'</p></div><span class="admin-status-pill">'+esc(states[r.status]||r.status)+'</span></div><details class="board-fold"><summary>Record history</summary><p>'+esc(r.notes||'No notes')+'</p><p>Source: '+esc(r.source||'—')+'</p></details><button type="button" class="board-text-button" data-inactive-edit="'+esc(r.id)+'">Edit status</button></article>').join(''):'<p>No inactive records.</p>';
-        archive.querySelectorAll('[data-inactive-edit]').forEach(b=>b.onclick=()=>{const r=rows.find(x=>String(x.id)===b.dataset.inactiveEdit);if(r){changePanel('valentine');edit(r);}});
+        archive.querySelectorAll('[data-inactive-edit]').forEach(b=>b.onclick=()=>{const r=rows.find(x=>String(x.id)===b.dataset.inactiveEdit);if(r){changePanel('valentine');switcher.querySelector('[data-auction-view="tracker"]').click();edit(r);}});
       }
     }
     function edit(r={}){
@@ -158,7 +215,7 @@
       editor.querySelector('form').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('[type=submit]');button.disabled=true;try{const b=Object.fromEntries(new FormData(form));if(r.id){b.id=r.id;b.updated_at=r.updated_at;}await api(r.id?'PATCH':'POST',b);editor.innerHTML='';await refresh();msg.textContent=activeStatuses.has(b.status)?'Record saved.':'Record saved in Board resources → Inactive Valentine’s fundraising records.';}catch(err){editor.querySelector('#valFormError').textContent=err.message;button.disabled=false;}};
       editor.scrollIntoView({block:'start',behavior:'smooth'});
     }
-    async function refresh(){msg.textContent='Loading private tracker…';try{rows=(await api()).records||[];draw();msg.textContent='';}catch(err){msg.textContent=err.message;const home=document.getElementById('overviewFundraisingStats');if(home&&!rows.length)home.innerHTML='<p>Fundraising figures unavailable. Open the tracker to retry.</p>';}}
+    async function refresh(){msg.textContent='Loading private tracker…';try{rows=(await api()).records||[];draw();if(!auctionHost.hidden)drawAuction();msg.textContent='';}catch(err){msg.textContent=err.message;const home=document.getElementById('overviewFundraisingStats');if(!auctionHost.hidden){rows=[];auctionMessage=err.message;drawAuction();}if(home&&!rows.length)home.innerHTML='<p>Fundraising figures unavailable. Open the tracker to retry.</p>';}}
     el.querySelector('#valSearch').oninput=e=>{search=e.target.value.trim().toLowerCase();draw();};
     el.querySelector('#valStatus').onchange=e=>{filter=e.target.value;draw();};
     el.querySelector('#valCategory').onchange=e=>{category=e.target.value;draw();};
