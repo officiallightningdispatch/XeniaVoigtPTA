@@ -1,0 +1,3 @@
+ALTER TABLE pta_valentine_tracker ADD COLUMN IF NOT EXISTS auction_lot_number integer CHECK (auction_lot_number BETWEEN 1 AND 9999), ADD COLUMN IF NOT EXISTS auction_department text NOT NULL DEFAULT '', ADD COLUMN IF NOT EXISTS auction_title text NOT NULL DEFAULT '', ADD COLUMN IF NOT EXISTS auction_opening_bid numeric(12,2) CHECK (auction_opening_bid > 0), ADD COLUMN IF NOT EXISTS auction_bid_increment numeric(12,2) CHECK (auction_bid_increment > 0), ADD COLUMN IF NOT EXISTS auction_terms text NOT NULL DEFAULT '', ADD COLUMN IF NOT EXISTS auction_ready boolean NOT NULL DEFAULT false;
+
+CREATE UNIQUE INDEX IF NOT EXISTS pta_valentine_auction_lot_number_unique ON pta_valentine_tracker (auction_lot_number) WHERE auction_lot_number IS NOT NULL;
